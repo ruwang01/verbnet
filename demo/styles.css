@@ -717,9 +717,11 @@ dialog::backdrop { background: #1b386764; }
 }
 .pet-text > .button { margin-top: 10px; }
 
-.records-screen .workspace { align-items: center; text-align: center; }
-.records-screen .workspace > :is(.sheet, .screen-title, div[lang]) { width: min(100%, 54rem); }
-.records-screen .workspace > .button { align-self: center; }
+.records-screen :is(.workspace, .mode-content) { align-items: center; text-align: center; }
+.records-screen .mode-workspace { align-items: stretch; }
+.records-screen .mode-content { display: flex; flex-direction: column; justify-content: center; }
+.records-screen :is(.workspace, .mode-content) > :is(.sheet, .screen-title, div[lang]) { width: min(100%, 54rem); }
+.records-screen :is(.workspace, .mode-content) > .button { align-self: center; }
 .records-screen :is(.row, .collocation-grid) { justify-content: center; }
 .records-screen .list-row {
   display: grid;
@@ -751,6 +753,8 @@ dialog::backdrop { background: #1b386764; }
   box-shadow: var(--glass-depth);
 }
 .mode-sidebar-inner { position: sticky; top: 12px; }
+.card-screen .mode-sidebar { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.card-screen .mode-sidebar-inner { position: static; }
 .mode-sidebar-top {
   display: flex;
   gap: 4px;
@@ -796,6 +800,13 @@ dialog::backdrop { background: #1b386764; }
 .sidebar-closed .mode-sidebar-top { justify-content: center; margin: 0; }
 .sidebar-closed .mode-sidebar-icon::after { transform: rotate(225deg); }
 .mode-sidebar-links { display: grid; gap: 5px; }
+.mode-sidebar-personal {
+  display: grid;
+  gap: inherit;
+  margin-block-start: 4px;
+  padding-block-start: 8px;
+  border-top: 1px solid var(--line);
+}
 .mode-link {
   display: flex;
   gap: .55em;
@@ -818,6 +829,8 @@ dialog::backdrop { background: #1b386764; }
   line-height: 1;
   font-size: 1.13em;
 }
+.mode-link-label { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.mode-link:focus-visible, .mode-sidebar-toggle:focus-visible { outline-offset: -2px; }
 .mode-link:hover { border-color: var(--glass-edge); background: var(--glass-inset); }
 .mode-link[aria-current="page"] {
   color: white;
@@ -844,11 +857,15 @@ dialog::backdrop { background: #1b386764; }
     text-align: center;
   }
   .mode-link-icon { flex-basis: auto; }
+  .mode-sidebar-personal .mode-link { font-size: .69rem; }
   .mode-content .lesson-heading { flex-wrap: wrap; gap: 2px 6px; }
+  .mode-content .calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .mode-content .day { padding-inline: 0; }
 }
 
 @media (max-height: 490px) {
   .mode-sidebar { padding-block: 5px; }
+  .mode-sidebar-inner { position: static; }
   .mode-sidebar-top { margin-block-end: 4px; }
   .mode-sidebar-links { gap: 2px; }
   .mode-link { min-height: 38px; }
