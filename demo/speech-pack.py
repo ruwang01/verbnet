@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -74,47 +73,28 @@ def encode_clip(samples, sample_rate, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--model-dir', type=Path)
-    parser.add_argument('--manifest-only', action='store_true')
-    parser.add_argument('--shard-count', type=int, default=1)
-    parser.add_argument('--shard-index', type=int, default=0)
-    parser.add_argument('--artifact-output', type=Path)
+    parser.add_argument('--model-dir', type=Path, required=True)
     parser.add_argument('--limit', type=int, default=None, help='Generate this many missing clips for a smoke test.')
     parser.add_argument('--threads', type=int, default=4)
     args = parser.parse_args()
     if args.threads < 1 or (args.limit is not None and args.limit < 1):
         parser.error('Threads and limit must be positive.')
-    if not 0 <= args.shard_index < args.shard_count:
-        parser.error('Shard index must be between zero and shard count minus one.')
-    if not args.manifest_only and args.model_dir is None:
-        parser.error('--model-dir is required when generating audio.')
-    if args.artifact_output and (args.limit is not None or args.manifest_only):
-        parser.error('--artifact-output requires a complete audio shard.')
-
     args.output.mkdir(parents=True, exist_ok=True)
     requested = utterances(word_data()['entries'])
     index = {text: clip_filename(text) for text in requested}
     (args.output / 'manifest.json').write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding='utf-8')
-    if args.manifest_only:
+    pending = [text for text, filename in index.items() if not (args.output / filename).is_file()]
+    pending = pending[:args.limit]
+    print(f'{len(requested)} utterances requested; {len(pending)} to generate in this run.', flush=True)
+    if not pending:
         return
 
-    shard = requested[args.shard_index::args.shard_count]
-    pending = [text for text in shard if not (args.output / index[text]).is_file()]
-    pending = pending[:args.limit]
-    print(f'{len(shard)} assigned utterances; {len(pending)} to generate in this run.', flush=True)
-    if pending:
-        model = load_model(args.model_dir, args.threads)
-        for position, text in enumerate(pending, start=1):
-            samples, sample_rate = generate_clip(model, text)
-            encode_clip(samples, sample_rate, args.output / index[text])
-            if position % 25 == 0 or position == len(pending):
-                print(f'{position}/{len(pending)} clips encoded', flush=True)
-
-    if args.artifact_output:
-        args.artifact_output.mkdir(parents=True, exist_ok=True)
-        for text in shard:
-            filename = index[text]
-            shutil.copyfile(args.output / filename, args.artifact_output / filename)
+    model = load_model(args.model_dir, args.threads)
+    for position, text in enumerate(pending, start=1):
+        samples, sample_rate = generate_clip(model, text)
+        encode_clip(samples, sample_rate, args.output / index[text])
+        if position % 25 == 0 or position == len(pending):
+            print(f'{position}/{len(pending)} clips encoded', flush=True)
 
 
 if __name__ == '__main__':
