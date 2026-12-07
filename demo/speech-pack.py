@@ -3,10 +3,8 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 import wave
@@ -14,8 +12,8 @@ import wave
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'outputs/HSK一级动词语义网络.json'
-MODEL_ID = '2Noise/ChatTTS'
-SAMPLE_RATE = 24000
+VOICE_ID = 3  # Kokoro v1.1-zh zf_001, Mandarin female.
+SPEECH_SPEED = 0.84
 
 
 def utterances():
@@ -39,19 +37,53 @@ def clip_filename(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest() + '.m4a'
 
 
-def encode_clip(samples, target):
+def load_model(directory, threads):
+    import sherpa_onnx
+
+    voice_model = sherpa_onnx.OfflineTtsKokoroModelConfig(
+        model=str(directory / 'model.int8.onnx'),
+        voices=str(directory / 'voices.bin'),
+        tokens=str(directory / 'tokens.txt'),
+        data_dir=str(directory / 'espeak-ng-data'),
+        lexicon=','.join(str(directory / name) for name in ('lexicon-us-en.txt', 'lexicon-zh.txt')),
+    )
+    config = sherpa_onnx.OfflineTtsConfig(
+        model=sherpa_onnx.OfflineTtsModelConfig(kokoro=voice_model, num_threads=threads, provider='cpu'),
+        rule_fsts=','.join(str(directory / f'{rule}-zh.fst') for rule in ('date', 'number', 'phone')),
+    )
+    if not config.validate():
+        raise ValueError(f'Invalid Kokoro model directory: {directory}')
+    return sherpa_onnx.OfflineTts(config)
+
+
+def generate_clip(model, text, speed=SPEECH_SPEED):
     import numpy as np
 
-    samples = (np.clip(samples, -1, 1) * 32767).astype('<i2')
+    spoken = '没有' if text == '没（有）' else text
+    if not spoken.endswith(('。', '？', '！', '?', '!', '…')):
+        spoken += '。'
+    audio = model.generate(text=spoken, sid=VOICE_ID, speed=speed)
+    samples = np.asarray(audio.samples)
+    if samples.size < audio.sample_rate // 8 or not np.isfinite(samples).all() or np.max(np.abs(samples)) < 0.002:
+        raise ValueError(f'Kokoro did not produce usable audio for {text!r}.')
+    return samples, audio.sample_rate
+
+
+def encode_clip(samples, sample_rate, target):
+    from imageio_ffmpeg import get_ffmpeg_exe
+    import numpy as np
+
+    pcm = (np.clip(samples, -1, 1) * 32767).astype('<i2')
     with tempfile.TemporaryDirectory(dir=target.parent) as directory:
         raw = Path(directory) / 'speech.wav'
         encoded = Path(directory) / 'speech.m4a'
         with wave.open(str(raw), 'wb') as output:
             output.setnchannels(1)
             output.setsampwidth(2)
-            output.setframerate(SAMPLE_RATE)
-            output.writeframes(samples.tobytes())
-        command = ['ffmpeg','-nostdin','-loglevel','error','-i',str(raw),'-c:a','aac','-b:a','40000','-movflags','+faststart',str(encoded)]
+            output.setframerate(sample_rate)
+            output.writeframes(pcm.tobytes())
+        command = [get_ffmpeg_exe(), '-nostdin', '-loglevel', 'error', '-i', str(raw),
+                   '-c:a', 'aac', '-b:a', '56000', '-movflags', '+faststart', str(encoded)]
         subprocess.run(command, check=True)
         encoded.replace(target)
 
@@ -59,67 +91,28 @@ def encode_clip(samples, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--model-cache', type=Path, required=True)
+    parser.add_argument('--model-dir', type=Path, required=True)
     parser.add_argument('--limit', type=int, default=None, help='Generate this many missing clips for a smoke test.')
-    parser.add_argument('--batch-size', type=int, default=6)
     parser.add_argument('--threads', type=int, default=4)
     args = parser.parse_args()
-    if min(args.batch_size,args.threads) < 1 or (args.limit is not None and args.limit < 1):
-        parser.error('Batch size, threads and limit must be positive.')
-    if not shutil.which('ffmpeg'):
-        parser.error('FFmpeg is required to encode AAC audio.')
+    if args.threads < 1 or (args.limit is not None and args.limit < 1):
+        parser.error('Threads and limit must be positive.')
     args.output.mkdir(parents=True, exist_ok=True)
-    args.model_cache.mkdir(parents=True, exist_ok=True)
-    os.environ.setdefault('HF_HOME', str(args.model_cache.resolve()))
-    os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false')
     requested = utterances()
-    index = {text:clip_filename(text) for text in requested}
-    (args.output/'manifest.json').write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding='utf-8')
+    index = {text: clip_filename(text) for text in requested}
+    (args.output / 'manifest.json').write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding='utf-8')
     pending = [text for text, filename in index.items() if not (args.output / filename).is_file()]
     pending = pending[:args.limit]
     print(f'{len(requested)} utterances requested; {len(pending)} to generate in this run.', flush=True)
     if not pending:
         return
 
-    import ChatTTS
-    from huggingface_hub import snapshot_download
-    import numpy as np
-    import torch
-
-    torch.set_num_threads(args.threads)
-    path = snapshot_download(MODEL_ID, allow_patterns=['*.yaml','*.json','*.safetensors'])
-    chat = ChatTTS.Chat()
-    if not chat.load(source='custom', custom_path=path, device=torch.device('cpu'), compile=False):
-        raise RuntimeError('Could not load the ChatTTS model weights.')
-    torch.manual_seed(2026)
-    speaker = chat.sample_random_speaker()
-
-    def infer(names, seed, minimum=0):
-        texts = ['没有' if text == '没（有）' else text for text in names]
-        texts = [text if text.endswith(('。','？','！','?','!','…')) else text + '。' for text in texts]
-        params = ChatTTS.Chat.InferCodeParams(spk_emb=speaker, show_tqdm=False, manual_seed=seed, min_new_token=minimum, max_new_token=384)
-        with torch.inference_mode():
-            result = chat.infer(texts, lang='zh', skip_refine_text=True, split_text=False, params_infer_code=params)
-        if len(result) != len(names):
-            raise ValueError(f'ChatTTS returned {len(result)} waveforms for {len(names)} texts.')
-        return [np.asarray(wav).reshape(-1) for wav in result]
-
-    def usable(samples):
-        return samples.size >= SAMPLE_RATE // 12 and np.isfinite(samples).all() and np.max(np.abs(samples)) >= 0.002
-
-    for start in range(0,len(pending),args.batch_size):
-        names = pending[start:start+args.batch_size]
-        wavs = infer(names, 2026)
-        for text, wav in zip(names,wavs):
-            for seed in (2027,2028,2029):
-                if usable(wav):
-                    break
-                print(f'Retrying short or silent utterance: {text!r}', flush=True)
-                wav = infer([text],seed,minimum=16)[0]
-            if not usable(wav):
-                raise ValueError(f'ChatTTS did not produce usable audio for {text!r}.')
-            encode_clip(wav,args.output/clip_filename(text))
-        print(f'{start+len(names)}/{len(pending)} clips encoded',flush=True)
+    model = load_model(args.model_dir, args.threads)
+    for position, text in enumerate(pending, start=1):
+        samples, sample_rate = generate_clip(model, text)
+        encode_clip(samples, sample_rate, args.output / index[text])
+        if position % 25 == 0 or position == len(pending):
+            print(f'{position}/{len(pending)} clips encoded', flush=True)
 
 
 if __name__ == '__main__':
