@@ -18,11 +18,12 @@ for (const entry of entries.values()) {
 
 const FOUR_HOURS = 4 * 60 * 60 * 1000;
 const HUNGER_AFTER = 10 * 60 * 60 * 1000;
-const MAX_ENERGY = 12;
+const MAX_ENERGY = 50;
+const START_ENERGY = 6;
 const STORAGE = 'hsk-verb-partner-demo-v1';
 const COLLEGE_HOME = 'https://gjzw.bnu.edu.cn/';
 const COLLEGE_NAME = '北京师范大学国际中文教育学院';
-const defaults = () => ({energy:6, snacks:0, tick:Date.now(), born:Date.now(), signins:{}, events:[], learned:{}, reviewed:{}, studyDays:{}, favoriteWords:{}, favoriteExamples:{}, pinyin:true, english:true, gamePinyin:false, gameEnglish:false});
+const defaults = () => ({energy:START_ENERGY, snacks:0, tick:Date.now(), born:Date.now(), signins:{}, events:[], learned:{}, reviewed:{}, studyDays:{}, favoriteWords:{}, favoriteExamples:{}, pinyin:true, english:true, gamePinyin:false, gameEnglish:false});
 let saved = defaults();
 try { saved = {...saved, ...JSON.parse(localStorage.getItem(STORAGE) || '{}')}; } catch { /* file storage can be unavailable */ }
 let page = {name:'cover'};
@@ -124,7 +125,9 @@ function petStatus(energy = saved.energy, time = Date.now(), activity = lastStud
   return {pose:'sleepy', title:'有点累', line:'我有点累，先趴一会儿。你复习一个词，我就会好一点。'};
 }
 function meter(value) {
-  return `<div class="meter" aria-label="精神力 ${value}，满分 12">${Array.from({length:12},(_,i)=>`<i class="${i<value?'on':''}" aria-hidden="true"></i>`).join('')}<span>${value}/12</span></div>`;
+  const segments = 10;
+  const filled = Math.floor(value * segments / MAX_ENERGY);
+  return `<div class="meter" role="meter" aria-label="小狗精神力" aria-valuemin="0" aria-valuemax="${MAX_ENERGY}" aria-valuenow="${value}" aria-valuetext="${value} 分，满分 ${MAX_ENERGY} 分">${Array.from({length:segments},(_,i)=>`<i class="${i<filled?'on':''}" aria-hidden="true"></i>`).join('')}<span aria-hidden="true">${value}/${MAX_ENERGY}</span></div>`;
 }
 function puppy(state, interactive = false) {
   const {pose,title} = state;
@@ -154,7 +157,7 @@ function coverView() {
     <div class="hero-stage">${puppy(petStatus(10,0,0))}<span class="hero-caption">你的学习搭档</span>
     <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
     <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡','字','自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
-    <section class="cover-section cover-pet" id="cover-pet"><div class="cover-pet-intro"><span class="treat-biscuit" aria-hidden="true"></span><h2>养宠规则</h2><p>签到、学习和复习都会让小狗更精神。练习赢到的零食可以先存着，想喂时再回学习首页。</p></div><dl class="pet-rules"><div><dt>照顾小狗</dt><dd>每天首次签到、学完一个新词、复习一个词，各加 1 点精神力。同一个词当天重复复习只加一次。</dd></div><div><dt>看精神力</dt><dd>每过 4 小时减 1 点，离线也计时。连续 10 小时没有完成学习、复习或一轮练习，小狗会饿。0 点时完全没力气，12 点时会站起来。点「我的签到」可回看变化。</dd></div><div><dt>拿零食来喂</dt><dd>整轮练习首次作答全对，奖励 1 份零食。点「喂小狗」消耗 1 份零食，精神力加 1 点，满值时仍可喂食。</dd></div></dl></section>
+    <section class="cover-section cover-pet" id="cover-pet"><div class="cover-pet-intro"><span class="treat-biscuit" aria-hidden="true"></span><h2>养宠规则</h2><p>签到、学习和复习都会让小狗更精神。练习赢到的零食可以先存着，想喂时再回学习首页。</p></div><dl class="pet-rules"><div><dt>照顾小狗</dt><dd>每天首次签到、学完一个新词、复习一个词，各加 1 点精神力。同一个词当天重复复习只加一次。</dd></div><div><dt>看精神力</dt><dd>每过 4 小时减 1 点，离线也计时。连续 10 小时没有完成学习、复习或一轮练习，小狗会饿。0 点时完全没力气，达到满分 ${MAX_ENERGY} 点时会站起来。点「我的签到」可回看变化。</dd></div><div><dt>拿零食来喂</dt><dd>整轮练习首次作答全对，奖励 1 份零食。点「喂小狗」消耗 1 份零食，精神力加 1 点，满值时仍可喂食。</dd></div></dl></section>
     <section class="cover-section cover-progress"><div><h2>找回学过的词和句子</h2><p>在「我的学习」查看今日已学、全部已学，以及单词本和句库。学习进度、收藏和小狗状态保存在当前浏览器。</p></div>${outline('进入学习首页','home')}</section></main>
     ${collegeFooter()}`;
 }
@@ -372,7 +375,7 @@ function calendarView() {
   const end = new Date(whichDay.getFullYear(),whichDay.getMonth(),whichDay.getDate()+1).getTime();
   const events = saved.events.filter(event=>event.time>=whichDay.getTime() && event.time<end);
   const prior = saved.events.findLast(event=>event.time<whichDay.getTime());
-  const start = prior?.energy ?? 6;
+  const start = prior?.energy ?? START_ENERGY;
   const latest = events.at(-1)?.energy ?? start;
   const hasRecord = end > saved.born && selected <= today;
   const state = petStatus(latest,Math.min(end-1,Date.now()));
@@ -382,7 +385,7 @@ function calendarView() {
       return `<button type="button" class="day" data-action="pick-day" data-id="${key}" data-signed="${Boolean(saved.signins[key])}" aria-pressed="${selected === key}" aria-label="${key}${saved.signins[key]?'，已签到':''}">${index+1}</button>`;
     }).join('')}</div></section>
     <section class="sheet"><div class="row spread"><h2>${selected === today ? '今天的小狗状态' : `${selected} 的小狗状态`}</h2><span class="tag">${saved.signins[selected] ? '已签到' : '未签到'}</span></div>
-    ${hasRecord ? `<p>${state.title} · 精神力 ${latest}/12</p><canvas class="chart" aria-label="精神力从 ${start} 点变化到 ${latest} 点" role="img"></canvas>${events.length ? events.map(event=>`<div class="event"><span>${timeLabel(event.time)} · ${safe(event.label)}</span><strong>${event.delta>0?'+':''}${event.delta} · ${event.energy}/12</strong></div>`).join('') : '<p class="quiet">当天还没有精神力变化记录。</p>'}` : '<p>这一天还没有记录。</p>'}</section>`;
+    ${hasRecord ? `<p>${state.title} · 精神力 ${latest}/${MAX_ENERGY}</p><canvas class="chart" aria-label="精神力从 ${start} 点变化到 ${latest} 点，满分 ${MAX_ENERGY} 点" role="img"></canvas>${events.length ? events.map(event=>`<div class="event"><span>${timeLabel(event.time)} · ${safe(event.label)}</span><strong>${event.delta>0?'+':''}${event.delta} · ${event.energy}/${MAX_ENERGY}</strong></div>`).join('') : '<p class="quiet">当天还没有精神力变化记录。</p>'}` : '<p>这一天还没有记录。</p>'}</section>`;
 }
 function drawEnergy() {
   const canvas = app.querySelector('.chart');
@@ -398,14 +401,14 @@ function drawEnergy() {
   const next = new Date(`${page.selected}T00:00:00`);
   next.setDate(next.getDate()+1);
   const end = next.getTime();
-  const firstPoint = saved.events.findLast(event=>event.time<start)?.energy ?? 6;
+  const firstPoint = saved.events.findLast(event=>event.time<start)?.energy ?? START_ENERGY;
   const slices = saved.events.filter(event=>event.time>=start && event.time<end);
   const x = value => 29 + (width-47)*(value-start)/(end-start);
-  const y = energy => 11 + (height-40)*(12-energy)/12;
+  const y = energy => 11 + (height-40)*(1-energy/MAX_ENERGY);
   ctx.font = '12px sans-serif';
   ctx.fillStyle = '#526b8c';
   ctx.strokeStyle = '#d7e2f4';
-  for (const tick of [0,6,12]) {
+  for (const tick of [0,MAX_ENERGY/2,MAX_ENERGY]) {
     ctx.beginPath(); ctx.moveTo(29,y(tick)); ctx.lineTo(width-18,y(tick)); ctx.stroke(); ctx.fillText(String(tick),4,y(tick)+4);
   }
   for (const [time,label] of [[start,'00:00'],[(start+end)/2,'12:00'],[end,'24:00']]) ctx.fillText(label,Math.min(width-34,x(time)-10),height-7);
