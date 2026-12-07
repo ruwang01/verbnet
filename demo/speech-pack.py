@@ -23,7 +23,9 @@ def utterances():
         texts.add(entry['display_word'])
         for sense in entry['senses']:
             texts.add(sense['example']['zh'])
-            texts.update(pattern['zh'] for pattern in sense['patterns'])
+            for pattern in sense['patterns']:
+                texts.add(pattern['zh'])
+                texts.add(pattern['example']['zh'])
     practice = (ROOT / 'demo/practice-content.js').read_text(encoding='utf-8')
     texts.update(re.findall(r"\baudio:'([^']+)'", practice))
     app = (ROOT / 'demo/app.js').read_text(encoding='utf-8')

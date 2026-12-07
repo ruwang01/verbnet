@@ -11,8 +11,11 @@ const examples = new Map();
 const patterns = new Map();
 for (const entry of entries.values()) {
   for (const sense of entry.senses) {
-    examples.set(sense.example.id, {entry, sense, example:sense.example});
-    for (const pattern of sense.patterns) patterns.set(pattern.id, {entry, sense, pattern});
+    examples.set(sense.example.id, sense.example);
+    for (const pattern of sense.patterns) {
+      patterns.set(pattern.id, pattern);
+      examples.set(pattern.example.id, pattern.example);
+    }
   }
 }
 
@@ -285,18 +288,17 @@ function flipCard() {
   if (lesson.revealed) app.querySelectorAll('.lesson-actions button').forEach(control=>{ control.disabled=false; });
 }
 
-function exampleCard(sense, mode = 'Example sentence') {
-  const example = sense.example;
+function exampleCard(example) {
   const active = Boolean(saved.favoriteExamples[example.id]);
-  return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>${mode}</h2>${button(active ? '★ Saved' : '☆ Save sentence','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div><div class="row"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</section>`;
+  return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>Example sentence</h2>${button(active ? '★ Saved' : '☆ Save sentence','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div><div class="row"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</section>`;
 }
 function detailView() {
-  const {sense,pattern} = patterns.get(page.id);
-  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern)) : 'HSK Level 1'}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(sense,pattern.example_id ? 'Example sentence' : 'Related example sentence')}</div>`;
+  const pattern = patterns.get(page.id);
+  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern)) : 'HSK Level 1'}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
 }
 function wordView() {
   const entry = entries.get(page.id);
-  return `<div lang="en">${studyHeading('Word network')}<section class="sheet word-card"><section>${favoriteWord(entry)}<h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}${speakButton(entry.display_word,'Play pronunciation')}<div class="row center">${hintButtons()}</div></section></section><section class="sheet">${wordNetwork(entry)}</section>${entry.senses.map(sense=>exampleCard(sense)).join('')}</div>`;
+  return `<div lang="en">${studyHeading('Word network')}<section class="sheet word-card"><section>${favoriteWord(entry)}<h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}${speakButton(entry.display_word,'Play pronunciation')}<div class="row center">${hintButtons()}</div></section></section><section class="sheet">${wordNetwork(entry)}</section>${entry.senses.map(sense=>exampleCard(sense.example)).join('')}</div>`;
 }
 
 function finishWord(remembered) {
@@ -353,7 +355,7 @@ function recordView() {
   const [title,intro] = historyLists[type];
   if (type === 'sentences') {
     const ids = Object.keys(saved.favoriteExamples).filter(id=>examples.has(id));
-    return `${heading(title,intro)}${ids.length ? `${hintButtons()}${ids.map(id=>exampleCard(examples.get(id).sense)).join('')}` : '<section class="sheet"><h2>这里还没有句子</h2><p>打开搭配详情，点击「Save sentence」。</p></section>'}`;
+    return `${heading(title,intro)}${ids.length ? `${hintButtons()}${ids.map(id=>exampleCard(examples.get(id))).join('')}` : '<section class="sheet"><h2>这里还没有句子</h2><p>打开搭配详情，点击「Save sentence」。</p></section>'}`;
   }
   const ids = (type === 'today' ? learnedToday() : Object.keys(type === 'all' ? saved.learned : saved.favoriteWords)).filter(id=>entries.has(id));
   ids.reverse();

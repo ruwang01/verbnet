@@ -15,7 +15,7 @@
     "词条及搭配词等级引用原表。义项、短语、例句、拼音和译文为本次编写，未逐项查辞书或语料库。",
     "后续游戏应基于复审通过的内容单独审核题干、全部可接受答案及反馈，避免把未收录搭配判成错。",
     "同形搭配词保留所有原表命中，教学审核需按当前义项选定对应词条。",
-    "例句按义项编写；只有搭配短语直接出现时，才记录该短语的对应例句 ID。"
+    "词卡保留义项例句。每条搭配另编一条明确使用该搭配的专属例句，配拼音和英文。"
   ],
   "statistics": {
     "entries": 76,
@@ -24,7 +24,8 @@
     "patterns_by_layer": {
       "核心候选": 152,
       "拓展": 48
-    }
+    },
+    "collocation_examples": 200
   },
   "entries": [
     {
@@ -76,7 +77,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-1-s1-p1-e1",
+              "example": {
+                "id": "hsk-1-s1-p1-e1",
+                "zh": "爸爸也爱妈妈。",
+                "pinyin": "Bàba yě ài māma.",
+                "en": "Dad loves Mom too."
+              }
             },
             {
               "id": "hsk-1-s1-p2",
@@ -102,7 +109,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-1-s1-p2-e1",
+              "example": {
+                "id": "hsk-1-s1-p2-e1",
+                "zh": "爱家人，就多和他们说说话。",
+                "pinyin": "Ài jiārén, jiù duō hé tāmen shuōshuo huà.",
+                "en": "If you love your family, spend more time talking with them."
+              }
             }
           ]
         },
@@ -155,7 +168,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-1-s2-e1"
+              "example_id": "hsk-1-s2-p1-e1",
+              "example": {
+                "id": "hsk-1-s2-p1-e1",
+                "zh": "我弟弟爱听音乐，每天都用手机听歌。",
+                "pinyin": "Wǒ dìdi ài tīng yīnyuè, měitiān dōu yòng shǒujī tīng gē.",
+                "en": "My younger brother loves music and listens to songs on his phone every day."
+              }
             },
             {
               "id": "hsk-1-s2-p2",
@@ -204,7 +223,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-1-s2-p2-e1",
+              "example": {
+                "id": "hsk-1-s2-p2-e1",
+                "zh": "她爱看电影，周末常去电影院。",
+                "pinyin": "Tā ài kàn diànyǐng, zhōumò cháng qù diànyǐngyuàn.",
+                "en": "She loves watching movies and often goes to the cinema on weekends."
+              }
             }
           ]
         }
@@ -259,7 +284,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-12-s1-e1"
+              "example_id": "hsk-12-s1-p1-e1",
+              "example": {
+                "id": "hsk-12-s1-p1-e1",
+                "zh": "她昨天病了，没去上课。",
+                "pinyin": "Tā zuótiān bìng le, méi qù shàngkè.",
+                "en": "She got sick yesterday and missed class."
+              }
             },
             {
               "id": "hsk-12-s1-p2",
@@ -299,7 +330,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-12-s1-p2-e1",
+              "example": {
+                "id": "hsk-12-s1-p2-e1",
+                "zh": "他病了三天，今天终于能去学校了。",
+                "pinyin": "Tā bìng le sān tiān, jīntiān zhōngyú néng qù xuéxiào le.",
+                "en": "He was sick for three days and can finally go to school today."
+              }
             }
           ]
         }
@@ -354,7 +391,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-18-s1-e1"
+              "example_id": "hsk-18-s1-p1-e1",
+              "example": {
+                "id": "hsk-18-s1-p1-e1",
+                "zh": "她喜欢在家唱歌。",
+                "pinyin": "Tā xǐhuan zài jiā chànggē.",
+                "en": "She likes to sing at home."
+              }
             },
             {
               "id": "hsk-18-s1-p2",
@@ -394,7 +437,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-18-s1-e1"
+              "example_id": "hsk-18-s1-p2-e1",
+              "example": {
+                "id": "hsk-18-s1-p2-e1",
+                "zh": "下课后，我们一起唱歌吧！",
+                "pinyin": "Xiàkè hòu, wǒmen yìqǐ chànggē ba!",
+                "en": "Let's sing together after class!"
+              }
             }
           ]
         }
@@ -449,7 +498,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-21-s1-p1-e1",
+              "example": {
+                "id": "hsk-21-s1-p1-e1",
+                "zh": "饭好了，来吃饭吧。",
+                "pinyin": "Fàn hǎo le, lái chīfàn ba.",
+                "en": "Dinner is ready. Come and eat."
+              }
             },
             {
               "id": "hsk-21-s1-p2",
@@ -475,7 +530,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-21-s1-p2-e1",
+              "example": {
+                "id": "hsk-21-s1-p2-e1",
+                "zh": "他中午喜欢吃米饭。",
+                "pinyin": "Tā zhōngwǔ xǐhuan chī mǐfàn.",
+                "en": "He likes to eat rice for lunch."
+              }
             },
             {
               "id": "hsk-21-s1-p3",
@@ -501,7 +562,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-21-s1-p3-e1",
+              "example": {
+                "id": "hsk-21-s1-p3-e1",
+                "zh": "她下午常吃苹果。",
+                "pinyin": "Tā xiàwǔ cháng chī píngguǒ.",
+                "en": "She often eats an apple in the afternoon."
+              }
             },
             {
               "id": "hsk-21-s1-p4",
@@ -527,7 +594,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-21-s1-e1"
+              "example_id": "hsk-21-s1-p4-e1",
+              "example": {
+                "id": "hsk-21-s1-p4-e1",
+                "zh": "今天早上吃面包，喝牛奶。",
+                "pinyin": "Jīntiān zǎoshang chī miànbāo, hē niúnǎi.",
+                "en": "We're having bread and milk for breakfast today."
+              }
             },
             {
               "id": "hsk-21-s1-p5",
@@ -553,7 +626,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-21-s1-p5-e1",
+              "example": {
+                "id": "hsk-21-s1-p5-e1",
+                "zh": "他下课以后吃香蕉。",
+                "pinyin": "Tā xiàkè yǐhòu chī xiāngjiāo.",
+                "en": "He eats a banana after class."
+              }
             },
             {
               "id": "hsk-21-s1-p6",
@@ -579,7 +658,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-21-s1-p6-e1",
+              "example": {
+                "id": "hsk-21-s1-p6-e1",
+                "zh": "今天是她的生日，我们一起吃蛋糕。",
+                "pinyin": "Jīntiān shì tā de shēngrì, wǒmen yìqǐ chī dàngāo.",
+                "en": "It's her birthday today, so we're having cake together."
+              }
             }
           ]
         },
@@ -618,7 +703,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-21-s2-p1-e1",
+              "example": {
+                "id": "hsk-21-s2-p1-e1",
+                "zh": "你吃完饭再吃药。",
+                "pinyin": "Nǐ chī wán fàn zài chī yào.",
+                "en": "Take your medicine after you finish eating."
+              }
             },
             {
               "id": "hsk-21-s2-p2",
@@ -644,7 +735,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-21-s2-e1"
+              "example_id": "hsk-21-s2-p2-e1",
+              "example": {
+                "id": "hsk-21-s2-p2-e1",
+                "zh": "她吃了药，就去休息了。",
+                "pinyin": "Tā chī le yào, jiù qù xiūxi le.",
+                "en": "She took her medicine and went to rest."
+              }
             }
           ]
         }
@@ -699,7 +796,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-22-s1-p1-e1",
+              "example": {
+                "id": "hsk-22-s1-p1-e1",
+                "zh": "我起床以后先穿衣服。",
+                "pinyin": "Wǒ qǐchuáng yǐhòu xiān chuān yīfu.",
+                "en": "The first thing I do after getting up is get dressed."
+              }
             },
             {
               "id": "hsk-22-s1-p2",
@@ -725,7 +828,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-22-s1-p2-e1",
+              "example": {
+                "id": "hsk-22-s1-p2-e1",
+                "zh": "出门前，别忘了穿鞋。",
+                "pinyin": "Chūmén qián, bié wàng le chuān xié.",
+                "en": "Don't forget to put on your shoes before you go out."
+              }
             }
           ]
         }
@@ -794,7 +903,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-25-s1-e1"
+              "example_id": "hsk-25-s1-p1-e1",
+              "example": {
+                "id": "hsk-25-s1-p1-e1",
+                "zh": "我到家以后会给妈妈打电话。",
+                "pinyin": "Wǒ dào jiā yǐhòu huì gěi māma dǎ diànhuà.",
+                "en": "I'll call Mom when I get home."
+              }
             },
             {
               "id": "hsk-25-s1-p2",
@@ -820,7 +935,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-25-s1-p2-e1",
+              "example": {
+                "id": "hsk-25-s1-p2-e1",
+                "zh": "他还没来，你现在打电话问一下吧。",
+                "pinyin": "Tā hái méi lái, nǐ xiànzài dǎ diànhuà wèn yíxià ba.",
+                "en": "He isn't here yet. Why don't you call him now and ask?"
+              }
             }
           ]
         }
@@ -875,7 +996,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-27-s1-e1"
+              "example_id": "hsk-27-s1-p1-e1",
+              "example": {
+                "id": "hsk-27-s1-p1-e1",
+                "zh": "弟弟每天八点到学校。",
+                "pinyin": "Dìdi měitiān bā diǎn dào xuéxiào.",
+                "en": "My younger brother gets to school at eight every day."
+              }
             },
             {
               "id": "hsk-27-s1-p2",
@@ -901,7 +1028,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-27-s1-p2-e1",
+              "example": {
+                "id": "hsk-27-s1-p2-e1",
+                "zh": "你到家以后告诉我一声。",
+                "pinyin": "Nǐ dào jiā yǐhòu gàosu wǒ yì shēng.",
+                "en": "Let me know when you get home."
+              }
             }
           ]
         }
@@ -970,7 +1103,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-42-s1-p1-e1",
+              "example": {
+                "id": "hsk-42-s1-p1-e1",
+                "zh": "她每天晚上都读书。",
+                "pinyin": "Tā měitiān wǎnshang dōu dúshū.",
+                "en": "She reads every evening."
+              }
             },
             {
               "id": "hsk-42-s1-p2",
@@ -996,7 +1135,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-42-s1-e1"
+              "example_id": "hsk-42-s1-p2-e1",
+              "example": {
+                "id": "hsk-42-s1-p2-e1",
+                "zh": "你能读这个字吗？",
+                "pinyin": "Nǐ néng dú zhège zì ma?",
+                "en": "Can you read this character aloud?"
+              }
             }
           ]
         }
@@ -1051,7 +1196,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": "hsk-43-s1-e1"
+              "example_id": "hsk-43-s1-p1-e1",
+              "example": {
+                "id": "hsk-43-s1-p1-e1",
+                "zh": "做完题以后，我们一起对答案。",
+                "pinyin": "Zuò wán tí yǐhòu, wǒmen yìqǐ duì dá'àn.",
+                "en": "After we finish the questions, let's compare answers."
+              }
             },
             {
               "id": "hsk-43-s1-p2",
@@ -1077,7 +1228,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": null
+              "example_id": "hsk-43-s1-p2-e1",
+              "example": {
+                "id": "hsk-43-s1-p2-e1",
+                "zh": "上车前，老师拿出手机对名单。",
+                "pinyin": "Shàng chē qián, lǎoshī ná chū shǒujī duì míngdān.",
+                "en": "Before boarding, the teacher took out her phone to check the roster."
+              }
             }
           ]
         }
@@ -1146,7 +1303,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-44-s1-e1"
+              "example_id": "hsk-44-s1-p1-e1",
+              "example": {
+                "id": "hsk-44-s1-p1-e1",
+                "zh": "我走进教室，说：“对不起，我来晚了。”",
+                "pinyin": "Wǒ zǒu jìn jiàoshì, shuō: “Duìbuqǐ, wǒ lái wǎn le.”",
+                "en": "I walked into the classroom and said, “Sorry I'm late.”"
+              }
             },
             {
               "id": "hsk-44-s1-p2",
@@ -1172,7 +1335,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-44-s1-p2-e1",
+              "example": {
+                "id": "hsk-44-s1-p2-e1",
+                "zh": "他问我老师在哪儿，我说：“对不起，我不知道。”",
+                "pinyin": "Tā wèn wǒ lǎoshī zài nǎr, wǒ shuō: “Duìbuqǐ, wǒ bù zhīdào.”",
+                "en": "He asked where the teacher was. I said, “Sorry, I don't know.”"
+              }
             }
           ]
         }
@@ -1227,7 +1396,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": null
+              "example_id": "hsk-45-s1-p1-e1",
+              "example": {
+                "id": "hsk-45-s1-p1-e1",
+                "zh": "今天多一个人吃饭，再拿一把椅子吧。",
+                "pinyin": "Jīntiān duō yí ge rén chīfàn, zài ná yì bǎ yǐzi ba.",
+                "en": "We have one extra person for dinner today. Let's get another chair."
+              }
             },
             {
               "id": "hsk-45-s1-p2",
@@ -1253,7 +1428,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": null
+              "example_id": "hsk-45-s1-p2-e1",
+              "example": {
+                "id": "hsk-45-s1-p2-e1",
+                "zh": "你这句话多一个字，把这个“了”去掉吧。",
+                "pinyin": "Nǐ zhè jù huà duō yí ge zì, bǎ zhège “le” qùdiào ba.",
+                "en": "There's one extra character in your sentence. Take out this “了.”"
+              }
             }
           ]
         }
@@ -1308,7 +1489,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-47-s1-e1"
+              "example_id": "hsk-47-s1-p1-e1",
+              "example": {
+                "id": "hsk-47-s1-p1-e1",
+                "zh": "今天下雨了，我想在家读书。",
+                "pinyin": "Jīntiān xiàyǔ le, wǒ xiǎng zài jiā dúshū.",
+                "en": "It's raining today, so I'd like to stay home and read."
+              }
             },
             {
               "id": "hsk-47-s1-p2",
@@ -1334,7 +1521,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-47-s1-p2-e1",
+              "example": {
+                "id": "hsk-47-s1-p2-e1",
+                "zh": "我们下午去图书馆一起读书。",
+                "pinyin": "Wǒmen xiàwǔ qù túshūguǎn yìqǐ dúshū.",
+                "en": "We're going to the library to read together this afternoon."
+              }
             }
           ]
         },
@@ -1364,7 +1557,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-47-s2-e1"
+              "example_id": "hsk-47-s2-p1-e1",
+              "example": {
+                "id": "hsk-47-s2-p1-e1",
+                "zh": "我妹妹在北京读书，暑假才回来。",
+                "pinyin": "Wǒ mèimei zài Běijīng dúshū, shǔjià cái huílai.",
+                "en": "My younger sister goes to school in Beijing and won't come home until summer break."
+              }
             },
             {
               "id": "hsk-47-s2-p2",
@@ -1390,7 +1589,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-47-s2-p2-e1",
+              "example": {
+                "id": "hsk-47-s2-p2-e1",
+                "zh": "她在大学读书，明年毕业。",
+                "pinyin": "Tā zài dàxué dúshū, míngnián bìyè.",
+                "en": "She's studying at university and will graduate next year."
+              }
             }
           ]
         }
@@ -1445,7 +1650,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": "hsk-55-s1-e1"
+              "example_id": "hsk-55-s1-p1-e1",
+              "example": {
+                "id": "hsk-55-s1-p1-e1",
+                "zh": "老师给孩子们分苹果，每人一个。",
+                "pinyin": "Lǎoshī gěi háizimen fēn píngguǒ, měi rén yí ge.",
+                "en": "The teacher gives the children one apple each."
+              }
             },
             {
               "id": "hsk-55-s1-p2",
@@ -1499,7 +1710,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": null
+              "example_id": "hsk-55-s1-p2-e1",
+              "example": {
+                "id": "hsk-55-s1-p2-e1",
+                "zh": "把这些糖分给每个人吧。",
+                "pinyin": "Bǎ zhèxiē táng fēn gěi měi ge rén ba.",
+                "en": "Give everyone some of this candy."
+              }
             }
           ]
         }
@@ -1568,7 +1785,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-61-s1-e1"
+              "example_id": "hsk-61-s1-p1-e1",
+              "example": {
+                "id": "hsk-61-s1-p1-e1",
+                "zh": "我给你一本书，回家慢慢看吧。",
+                "pinyin": "Wǒ gěi nǐ yì běn shū, huí jiā mànmàn kàn ba.",
+                "en": "I'll give you a book. Take your time reading it at home."
+              }
             },
             {
               "id": "hsk-61-s1-p2",
@@ -1608,7 +1831,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-61-s1-p2-e1",
+              "example": {
+                "id": "hsk-61-s1-p2-e1",
+                "zh": "他忘了带钱包，我给他钱买票。",
+                "pinyin": "Tā wàng le dài qiánbāo, wǒ gěi tā qián mǎi piào.",
+                "en": "He forgot his wallet, so I gave him money to buy a ticket."
+              }
             }
           ]
         }
@@ -1663,7 +1892,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-63-s1-e1"
+              "example_id": "hsk-63-s1-p1-e1",
+              "example": {
+                "id": "hsk-63-s1-p1-e1",
+                "zh": "明天我在家工作，不去公司。",
+                "pinyin": "Míngtiān wǒ zài jiā gōngzuò, bú qù gōngsī.",
+                "en": "I'm working from home tomorrow and won't go to the office."
+              }
             },
             {
               "id": "hsk-63-s1-p2",
@@ -1703,7 +1938,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-63-s1-p2-e1",
+              "example": {
+                "id": "hsk-63-s1-p2-e1",
+                "zh": "她每天工作八个小时。",
+                "pinyin": "Tā měitiān gōngzuò bā ge xiǎoshí.",
+                "en": "She works eight hours every day."
+              }
             }
           ]
         }
@@ -1758,7 +1999,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": "hsk-72-s1-e1"
+              "example_id": "hsk-72-s1-p1-e1",
+              "example": {
+                "id": "hsk-72-s1-p1-e1",
+                "zh": "饭好了，叫弟弟来吃吧。",
+                "pinyin": "Fàn hǎo le, jiào dìdi lái chī ba.",
+                "en": "Dinner is ready. Call your little brother in to eat."
+              }
             },
             {
               "id": "hsk-72-s1-p2",
@@ -1784,7 +2031,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "原表仅在括号内标动；动词用法的具体等级待核",
-              "example_id": null
+              "example_id": "hsk-72-s1-p2-e1",
+              "example": {
+                "id": "hsk-72-s1-p2-e1",
+                "zh": "菜好了，快来尝尝！",
+                "pinyin": "Cài hǎo le, kuài lái chángchang!",
+                "en": "The dish is ready. Come and try it!"
+              }
             }
           ]
         }
@@ -1839,7 +2092,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-78-s1-p1-e1",
+              "example": {
+                "id": "hsk-78-s1-p1-e1",
+                "zh": "跑完步以后，我想喝水。",
+                "pinyin": "Pǎo wán bù yǐhòu, wǒ xiǎng hē shuǐ.",
+                "en": "I want some water after my run."
+              }
             },
             {
               "id": "hsk-78-s1-p2",
@@ -1865,7 +2124,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-78-s1-e1"
+              "example_id": "hsk-78-s1-p2-e1",
+              "example": {
+                "id": "hsk-78-s1-p2-e1",
+                "zh": "弟弟早上先喝牛奶，再吃面包。",
+                "pinyin": "Dìdi zǎoshang xiān hē niúnǎi, zài chī miànbāo.",
+                "en": "My younger brother drinks his milk before eating his bread in the morning."
+              }
             },
             {
               "id": "hsk-78-s1-p3",
@@ -1891,7 +2156,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-78-s1-p3-e1",
+              "example": {
+                "id": "hsk-78-s1-p3-e1",
+                "zh": "妈妈喜欢和朋友一起喝茶。",
+                "pinyin": "Māma xǐhuan hé péngyou yìqǐ hē chá.",
+                "en": "Mom likes to have tea with her friends."
+              }
             }
           ]
         }
@@ -1946,7 +2217,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-81-s1-e1"
+              "example_id": "hsk-81-s1-p1-e1",
+              "example": {
+                "id": "hsk-81-s1-p1-e1",
+                "zh": "今天下课以后，我们一起回家吧。",
+                "pinyin": "Jīntiān xiàkè yǐhòu, wǒmen yìqǐ huí jiā ba.",
+                "en": "Let's go home together after class today."
+              }
             },
             {
               "id": "hsk-81-s1-p2",
@@ -1972,7 +2249,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-81-s1-p2-e1",
+              "example": {
+                "id": "hsk-81-s1-p2-e1",
+                "zh": "我下午要回学校拿书。",
+                "pinyin": "Wǒ xiàwǔ yào huí xuéxiào ná shū.",
+                "en": "I need to go back to school to get my book this afternoon."
+              }
             }
           ]
         }
@@ -2041,7 +2324,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-82-s1-e1"
+              "example_id": "hsk-82-s1-p1-e1",
+              "example": {
+                "id": "hsk-82-s1-p1-e1",
+                "zh": "她会说汉语，也会说英语。",
+                "pinyin": "Tā huì shuō Hànyǔ, yě huì shuō Yīngyǔ.",
+                "en": "She can speak both Chinese and English."
+              }
             },
             {
               "id": "hsk-82-s1-p2",
@@ -2067,7 +2356,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-82-s1-p2-e1",
+              "example": {
+                "id": "hsk-82-s1-p2-e1",
+                "zh": "我姐姐会开车，可以送你去医院。",
+                "pinyin": "Wǒ jiějie huì kāichē, kěyǐ sòng nǐ qù yīyuàn.",
+                "en": "My older sister can drive, so she can take you to the hospital."
+              }
             }
           ]
         },
@@ -2106,7 +2401,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-82-s2-e1"
+              "example_id": "hsk-82-s2-p1-e1",
+              "example": {
+                "id": "hsk-82-s2-p1-e1",
+                "zh": "他刚说晚上会来。",
+                "pinyin": "Tā gāng shuō wǎnshang huì lái.",
+                "en": "He just said he'll come by this evening."
+              }
             },
             {
               "id": "hsk-82-s2-p2",
@@ -2132,7 +2433,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-82-s2-p2-e1",
+              "example": {
+                "id": "hsk-82-s2-p2-e1",
+                "zh": "妈妈说明天会下雨，记得带伞。",
+                "pinyin": "Māma shuō míngtiān huì xiàyǔ, jìde dài sǎn.",
+                "en": "Mom says it's going to rain tomorrow. Remember to take an umbrella."
+              }
             }
           ]
         }
@@ -2187,7 +2494,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-86-s1-e1"
+              "example_id": "hsk-86-s1-p1-e1",
+              "example": {
+                "id": "hsk-86-s1-p1-e1",
+                "zh": "我下午要去学校见老师。",
+                "pinyin": "Wǒ xiàwǔ yào qù xuéxiào jiàn lǎoshī.",
+                "en": "I'm going to school this afternoon to meet my teacher."
+              }
             },
             {
               "id": "hsk-86-s1-p2",
@@ -2213,7 +2526,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-86-s1-p2-e1",
+              "example": {
+                "id": "hsk-86-s1-p2-e1",
+                "zh": "我先回家了，明天见！",
+                "pinyin": "Wǒ xiān huí jiā le, míngtiān jiàn!",
+                "en": "I'm heading home now. See you tomorrow!"
+              }
             }
           ]
         }
@@ -2268,7 +2587,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-88-s1-p1-e1",
+              "example": {
+                "id": "hsk-88-s1-p1-e1",
+                "zh": "第一次见面时，她问我：“你叫什么名字？”",
+                "pinyin": "Dì-yī cì jiànmiàn shí, tā wèn wǒ: “Nǐ jiào shénme míngzi?”",
+                "en": "When we first met, she asked me, “What's your name?”"
+              }
             },
             {
               "id": "hsk-88-s1-p2",
@@ -2279,7 +2604,13 @@
               "partners": [],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-88-s1-e1"
+              "example_id": "hsk-88-s1-p2-e1",
+              "example": {
+                "id": "hsk-88-s1-p2-e1",
+                "zh": "大家好，我叫李明。",
+                "pinyin": "Dàjiā hǎo, wǒ jiào Lǐ Míng.",
+                "en": "Hello, everyone. My name is Li Ming."
+              }
             }
           ]
         },
@@ -2332,7 +2663,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-88-s2-e1"
+              "example_id": "hsk-88-s2-p1-e1",
+              "example": {
+                "id": "hsk-88-s2-p1-e1",
+                "zh": "我们还少一个人，你叫他来吧。",
+                "pinyin": "Wǒmen hái shǎo yí ge rén, nǐ jiào tā lái ba.",
+                "en": "We're still one person short. Ask him to come."
+              }
             },
             {
               "id": "hsk-88-s2-p2",
@@ -2372,7 +2709,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-88-s2-p2-e1",
+              "example": {
+                "id": "hsk-88-s2-p2-e1",
+                "zh": "我还在上课，你叫她等一下。",
+                "pinyin": "Wǒ hái zài shàngkè, nǐ jiào tā děng yíxià.",
+                "en": "I'm still in class. Ask her to wait a moment."
+              }
             }
           ]
         }
@@ -2427,7 +2770,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-96-s1-p1-e1",
+              "example": {
+                "id": "hsk-96-s1-p1-e1",
+                "zh": "这是妈妈做的面包，我觉得很好吃。",
+                "pinyin": "Zhè shì māma zuò de miànbāo, wǒ juéde hěn hǎochī.",
+                "en": "Mom made this bread. I think it's delicious."
+              }
             },
             {
               "id": "hsk-96-s1-p2",
@@ -2453,7 +2802,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-96-s1-p2-e1",
+              "example": {
+                "id": "hsk-96-s1-p2-e1",
+                "zh": "你要是觉得冷，就把窗户关上。",
+                "pinyin": "Nǐ yàoshi juéde lěng, jiù bǎ chuānghu guānshang.",
+                "en": "If you feel cold, close the window."
+              }
             }
           ]
         }
@@ -2508,7 +2863,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-97-s1-e1"
+              "example_id": "hsk-97-s1-p1-e1",
+              "example": {
+                "id": "hsk-97-s1-p1-e1",
+                "zh": "爸爸在外面，请你去开门。",
+                "pinyin": "Bàba zài wàimian, qǐng nǐ qù kāi mén.",
+                "en": "Dad is outside. Please go open the door."
+              }
             },
             {
               "id": "hsk-97-s1-p2",
@@ -2534,7 +2895,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-97-s1-p2-e1",
+              "example": {
+                "id": "hsk-97-s1-p2-e1",
+                "zh": "屋里有点热，可以开窗户吗？",
+                "pinyin": "Wūli yǒudiǎn rè, kěyǐ kāi chuānghu ma?",
+                "en": "It's a little warm in here. Can we open the window?"
+              }
             }
           ]
         },
@@ -2587,7 +2954,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-97-s2-e1"
+              "example_id": "hsk-97-s2-p1-e1",
+              "example": {
+                "id": "hsk-97-s2-p1-e1",
+                "zh": "下雪了，今天别开车。",
+                "pinyin": "Xiàxuě le, jīntiān bié kāichē.",
+                "en": "It's snowing. Don't drive today."
+              }
             }
           ]
         },
@@ -2626,7 +2999,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-97-s3-e1"
+              "example_id": "hsk-97-s3-p1-e1",
+              "example": {
+                "id": "hsk-97-s3-p1-e1",
+                "zh": "房间太暗了，请开灯。",
+                "pinyin": "Fángjiān tài àn le, qǐng kāi dēng.",
+                "en": "The room is too dark. Please turn on the light."
+              }
             }
           ]
         },
@@ -2665,7 +3044,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-97-s4-e1"
+              "example_id": "hsk-97-s4-p1-e1",
+              "example": {
+                "id": "hsk-97-s4-p1-e1",
+                "zh": "他们下午两点开会。",
+                "pinyin": "Tāmen xiàwǔ liǎng diǎn kāihuì.",
+                "en": "They have a meeting at two this afternoon."
+              }
             }
           ]
         }
@@ -2734,7 +3119,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-98-s1-e1"
+              "example_id": "hsk-98-s1-p1-e1",
+              "example": {
+                "id": "hsk-98-s1-p1-e1",
+                "zh": "他下班以后开车回家。",
+                "pinyin": "Tā xiàbān yǐhòu kāichē huí jiā.",
+                "en": "He drives home after work."
+              }
             },
             {
               "id": "hsk-98-s1-p2",
@@ -2774,7 +3165,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-98-s1-p2-e1",
+              "example": {
+                "id": "hsk-98-s1-p2-e1",
+                "zh": "路太远，妈妈每天开车去上班。",
+                "pinyin": "Lù tài yuǎn, māma měitiān kāichē qù shàngbān.",
+                "en": "It's a long way, so Mom drives to work every day."
+              }
             }
           ]
         }
@@ -2829,7 +3226,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-99-s1-e1"
+              "example_id": "hsk-99-s1-p1-e1",
+              "example": {
+                "id": "hsk-99-s1-p1-e1",
+                "zh": "今天晚上我们去看电影吧。",
+                "pinyin": "Jīntiān wǎnshang wǒmen qù kàn diànyǐng ba.",
+                "en": "Let's go see a movie tonight."
+              }
             },
             {
               "id": "hsk-99-s1-p2",
@@ -2855,7 +3258,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-99-s1-p2-e1",
+              "example": {
+                "id": "hsk-99-s1-p2-e1",
+                "zh": "弟弟吃完饭就去看电视。",
+                "pinyin": "Dìdi chī wán fàn jiù qù kàn diànshì.",
+                "en": "My younger brother goes to watch TV as soon as he finishes eating."
+              }
             },
             {
               "id": "hsk-99-s1-p3",
@@ -2881,7 +3290,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-99-s1-p3-e1",
+              "example": {
+                "id": "hsk-99-s1-p3-e1",
+                "zh": "她常在图书馆看书。",
+                "pinyin": "Tā cháng zài túshūguǎn kàn shū.",
+                "en": "She often reads at the library."
+              }
             }
           ]
         },
@@ -2920,7 +3335,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-99-s2-e1"
+              "example_id": "hsk-99-s2-p1-e1",
+              "example": {
+                "id": "hsk-99-s2-p1-e1",
+                "zh": "周六我和爸爸一起去看爷爷。",
+                "pinyin": "Zhōuliù wǒ hé bàba yìqǐ qù kàn yéye.",
+                "en": "On Saturday, Dad and I are going to visit Grandpa."
+              }
             },
             {
               "id": "hsk-99-s2-p2",
@@ -2946,7 +3367,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-99-s2-p2-e1",
+              "example": {
+                "id": "hsk-99-s2-p2-e1",
+                "zh": "我周末要去北京看朋友。",
+                "pinyin": "Wǒ zhōumò yào qù Běijīng kàn péngyou.",
+                "en": "I'm going to Beijing to visit a friend this weekend."
+              }
             }
           ]
         }
@@ -3001,7 +3428,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-100-s1-e1"
+              "example_id": "hsk-100-s1-p1-e1",
+              "example": {
+                "id": "hsk-100-s1-p1-e1",
+                "zh": "弟弟病了，妈妈带他去医院看病。",
+                "pinyin": "Dìdi bìng le, māma dài tā qù yīyuàn kànbìng.",
+                "en": "My younger brother is sick, so Mom is taking him to the hospital to see a doctor."
+              }
             },
             {
               "id": "hsk-100-s1-p2",
@@ -3041,7 +3474,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-100-s1-p2-e1",
+              "example": {
+                "id": "hsk-100-s1-p2-e1",
+                "zh": "我今天下午要陪妈妈去看病。",
+                "pinyin": "Wǒ jīntiān xiàwǔ yào péi māma qù kànbìng.",
+                "en": "I'm going with Mom to see the doctor this afternoon."
+              }
             }
           ]
         },
@@ -3094,7 +3533,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-100-s2-e1"
+              "example_id": "hsk-100-s2-p1-e1",
+              "example": {
+                "id": "hsk-100-s2-p1-e1",
+                "zh": "这位医生每天都给孩子看病。",
+                "pinyin": "Zhè wèi yīshēng měitiān dōu gěi háizi kànbìng.",
+                "en": "This doctor sees children every day."
+              }
             },
             {
               "id": "hsk-100-s2-p2",
@@ -3134,7 +3579,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-100-s2-p2-e1",
+              "example": {
+                "id": "hsk-100-s2-p2-e1",
+                "zh": "王医生正在给病人看病，请等一下。",
+                "pinyin": "Wáng yīshēng zhèngzài gěi bìngrén kànbìng, qǐng děng yíxià.",
+                "en": "Dr. Wang is seeing a patient. Please wait a moment."
+              }
             }
           ]
         }
@@ -3189,7 +3640,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-101-s1-p1-e1",
+              "example": {
+                "id": "hsk-101-s1-p1-e1",
+                "zh": "我在学校门口看见老师了。",
+                "pinyin": "Wǒ zài xuéxiào ménkǒu kànjiàn lǎoshī le.",
+                "en": "I saw my teacher at the school entrance."
+              }
             },
             {
               "id": "hsk-101-s1-p2",
@@ -3215,7 +3672,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-101-s1-p2-e1",
+              "example": {
+                "id": "hsk-101-s1-p2-e1",
+                "zh": "我在窗外看见一只猫。",
+                "pinyin": "Wǒ zài chuāngwài kànjiàn yì zhī māo.",
+                "en": "I saw a cat outside the window."
+              }
             }
           ]
         }
@@ -3284,7 +3747,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-103-s1-e1"
+              "example_id": "hsk-103-s1-p1-e1",
+              "example": {
+                "id": "hsk-103-s1-p1-e1",
+                "zh": "这里没人，你可以坐这里。",
+                "pinyin": "Zhèli méi rén, nǐ kěyǐ zuò zhèli.",
+                "en": "No one's sitting here. You can sit here."
+              }
             },
             {
               "id": "hsk-103-s1-p2",
@@ -3310,7 +3779,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-103-s1-p2-e1",
+              "example": {
+                "id": "hsk-103-s1-p2-e1",
+                "zh": "门开着，你可以进来。",
+                "pinyin": "Mén kāizhe, nǐ kěyǐ jìnlai.",
+                "en": "The door is open. You can come in."
+              }
             }
           ]
         }
@@ -3365,7 +3840,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-106-s1-e1"
+              "example_id": "hsk-106-s1-p1-e1",
+              "example": {
+                "id": "hsk-106-s1-p1-e1",
+                "zh": "星期六来我家吃饭吧。",
+                "pinyin": "Xīngqīliù lái wǒ jiā chīfàn ba.",
+                "en": "Come over to my place for a meal on Saturday."
+              }
             },
             {
               "id": "hsk-106-s1-p2",
@@ -3391,7 +3872,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-106-s1-e1"
+              "example_id": "hsk-106-s1-p2-e1",
+              "example": {
+                "id": "hsk-106-s1-p2-e1",
+                "zh": "我今天没时间，明天来可以吗？",
+                "pinyin": "Wǒ jīntiān méi shíjiān, míngtiān lái kěyǐ ma?",
+                "en": "I'm busy today. Can I come tomorrow?"
+              }
             }
           ]
         }
@@ -3446,7 +3933,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-115-s1-e1"
+              "example_id": "hsk-115-s1-p1-e1",
+              "example": {
+                "id": "hsk-115-s1-p1-e1",
+                "zh": "我叔叔在学校门口卖水果。",
+                "pinyin": "Wǒ shūshu zài xuéxiào ménkǒu mài shuǐguǒ.",
+                "en": "My uncle sells fruit at the school entrance."
+              }
             },
             {
               "id": "hsk-115-s1-p2",
@@ -3472,7 +3965,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-115-s1-p2-e1",
+              "example": {
+                "id": "hsk-115-s1-p2-e1",
+                "zh": "那家店也卖衣服。",
+                "pinyin": "Nà jiā diàn yě mài yīfu.",
+                "en": "That shop sells clothes too."
+              }
             }
           ]
         }
@@ -3527,7 +4026,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-116-s1-p1-e1",
+              "example": {
+                "id": "hsk-116-s1-p1-e1",
+                "zh": "下课以后，我想去书店买书。",
+                "pinyin": "Xiàkè yǐhòu, wǒ xiǎng qù shūdiàn mǎi shū.",
+                "en": "I want to go to the bookstore to buy a book after class."
+              }
             },
             {
               "id": "hsk-116-s1-p2",
@@ -3553,7 +4058,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-116-s1-p2-e1",
+              "example": {
+                "id": "hsk-116-s1-p2-e1",
+                "zh": "她周末要去商店买衣服。",
+                "pinyin": "Tā zhōumò yào qù shāngdiàn mǎi yīfu.",
+                "en": "She's going to the store to buy clothes this weekend."
+              }
             },
             {
               "id": "hsk-116-s1-p3",
@@ -3579,7 +4090,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-116-s1-p3-e1",
+              "example": {
+                "id": "hsk-116-s1-p3-e1",
+                "zh": "我们先买票，再进去。",
+                "pinyin": "Wǒmen xiān mǎi piào, zài jìnqu.",
+                "en": "Let's buy our tickets first, then go in."
+              }
             }
           ]
         }
@@ -3634,7 +4151,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-118-s1-e1"
+              "example_id": "hsk-118-s1-p1-e1",
+              "example": {
+                "id": "hsk-118-s1-p1-e1",
+                "zh": "爸爸正忙着做饭，没听见电话响。",
+                "pinyin": "Bàba zhèng mángzhe zuòfàn, méi tīngjiàn diànhuà xiǎng.",
+                "en": "Dad was busy cooking and didn't hear the phone ring."
+              }
             },
             {
               "id": "hsk-118-s1-p2",
@@ -3660,7 +4183,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-118-s1-p2-e1",
+              "example": {
+                "id": "hsk-118-s1-p2-e1",
+                "zh": "她这几天忙着工作，很少在家吃饭。",
+                "pinyin": "Tā zhè jǐ tiān mángzhe gōngzuò, hěn shǎo zài jiā chīfàn.",
+                "en": "She's been busy working these past few days and has rarely eaten at home."
+              }
             }
           ]
         }
@@ -3715,7 +4244,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-122-s1-e1"
+              "example_id": "hsk-122-s1-p1-e1",
+              "example": {
+                "id": "hsk-122-s1-p1-e1",
+                "zh": "别担心，我没事，休息一下就好。",
+                "pinyin": "Bié dānxīn, wǒ méi shì, xiūxi yíxià jiù hǎo.",
+                "en": "Don't worry. I'm fine. I just need a little rest."
+              }
             },
             {
               "id": "hsk-122-s1-p2",
@@ -3741,7 +4276,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-122-s1-p2-e1",
+              "example": {
+                "id": "hsk-122-s1-p2-e1",
+                "zh": "她说：“没事，别担心，我再试一次。”",
+                "pinyin": "Tā shuō: “Méi shì, bié dānxīn, wǒ zài shì yí cì.”",
+                "en": "She said, “It's okay, don't worry. I'll try again.”"
+              }
             }
           ]
         },
@@ -3780,7 +4321,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-122-s2-e1"
+              "example_id": "hsk-122-s2-p1-e1",
+              "example": {
+                "id": "hsk-122-s2-p1-e1",
+                "zh": "我下午没事，可以陪你去买书。",
+                "pinyin": "Wǒ xiàwǔ méi shì, kěyǐ péi nǐ qù mǎi shū.",
+                "en": "I'm free this afternoon, so I can go with you to buy books."
+              }
             },
             {
               "id": "hsk-122-s2-p2",
@@ -3806,7 +4353,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-122-s2-p2-e1",
+              "example": {
+                "id": "hsk-122-s2-p2-e1",
+                "zh": "我今天没事，一起去看电影吧。",
+                "pinyin": "Wǒ jīntiān méi shì, yìqǐ qù kàn diànyǐng ba.",
+                "en": "I'm free today. Let's go see a movie together."
+              }
             }
           ]
         }
@@ -3861,7 +4414,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-123-s1-e1"
+              "example_id": "hsk-123-s1-p1-e1",
+              "example": {
+                "id": "hsk-123-s1-p1-e1",
+                "zh": "我没有时间做饭，今天在外面吃吧。",
+                "pinyin": "Wǒ méiyǒu shíjiān zuòfàn, jīntiān zài wàimian chī ba.",
+                "en": "I don't have time to cook. Let's eat out today."
+              }
             },
             {
               "id": "hsk-123-s1-p2",
@@ -3887,7 +4446,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-123-s1-p2-e1",
+              "example": {
+                "id": "hsk-123-s1-p2-e1",
+                "zh": "我现在没钱买新手机。",
+                "pinyin": "Wǒ xiànzài méi qián mǎi xīn shǒujī.",
+                "en": "I don't have the money to buy a new phone right now."
+              }
             }
           ]
         }
@@ -3942,7 +4507,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-145-s1-e1"
+              "example_id": "hsk-145-s1-p1-e1",
+              "example": {
+                "id": "hsk-145-s1-p1-e1",
+                "zh": "她今天能来，可以和我们一起吃饭。",
+                "pinyin": "Tā jīntiān néng lái, kěyǐ hé wǒmen yìqǐ chīfàn.",
+                "en": "She can come today and eat with us."
+              }
             },
             {
               "id": "hsk-145-s1-p2",
@@ -3968,7 +4539,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-145-s1-p2-e1",
+              "example": {
+                "id": "hsk-145-s1-p2-e1",
+                "zh": "关上门也能听见外面的音乐。",
+                "pinyin": "Guānshang mén yě néng tīngjiàn wàimian de yīnyuè.",
+                "en": "Even with the door closed, you can still hear the music outside."
+              }
             }
           ]
         }
@@ -4023,7 +4600,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-164-s1-e1"
+              "example_id": "hsk-164-s1-p1-e1",
+              "example": {
+                "id": "hsk-164-s1-p1-e1",
+                "zh": "明天要上学，我得七点起床。",
+                "pinyin": "Míngtiān yào shàngxué, wǒ děi qī diǎn qǐchuáng.",
+                "en": "I have school tomorrow, so I have to get up at seven."
+              }
             },
             {
               "id": "hsk-164-s1-p2",
@@ -4049,7 +4632,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-164-s1-p2-e1",
+              "example": {
+                "id": "hsk-164-s1-p2-e1",
+                "zh": "他明天有考试，要早点起床。",
+                "pinyin": "Tā míngtiān yǒu kǎoshì, yào zǎodiǎn qǐchuáng.",
+                "en": "He has an exam tomorrow, so he needs to get up a little earlier."
+              }
             }
           ]
         }
@@ -4104,7 +4693,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-165-s1-e1"
+              "example_id": "hsk-165-s1-p1-e1",
+              "example": {
+                "id": "hsk-165-s1-p1-e1",
+                "zh": "您请坐，我去给您倒杯茶。",
+                "pinyin": "Nín qǐng zuò, wǒ qù gěi nín dào bēi chá.",
+                "en": "Please have a seat. I'll get you a cup of tea."
+              }
             },
             {
               "id": "hsk-165-s1-p2",
@@ -4130,7 +4725,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-165-s1-p2-e1",
+              "example": {
+                "id": "hsk-165-s1-p2-e1",
+                "zh": "门没锁，请进！",
+                "pinyin": "Mén méi suǒ, qǐng jìn!",
+                "en": "The door is unlocked. Please come in!"
+              }
             }
           ]
         },
@@ -4183,7 +4784,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-165-s2-e1"
+              "example_id": "hsk-165-s2-p1-e1",
+              "example": {
+                "id": "hsk-165-s2-p1-e1",
+                "zh": "我过生日那天，想请朋友来家里吃饭。",
+                "pinyin": "Wǒ guò shēngrì nà tiān, xiǎng qǐng péngyou lái jiālǐ chīfàn.",
+                "en": "I'd like to invite some friends over for a meal on my birthday."
+              }
             },
             {
               "id": "hsk-165-s2-p2",
@@ -4223,7 +4830,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-165-s2-p2-e1",
+              "example": {
+                "id": "hsk-165-s2-p2-e1",
+                "zh": "你帮了我这么多，改天我请你吃饭。",
+                "pinyin": "Nǐ bāng le wǒ zhème duō, gǎitiān wǒ qǐng nǐ chīfàn.",
+                "en": "You've helped me so much. I'll take you out for a meal sometime."
+              }
             }
           ]
         }
@@ -4278,7 +4891,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-166-s1-e1"
+              "example_id": "hsk-166-s1-p1-e1",
+              "example": {
+                "id": "hsk-166-s1-p1-e1",
+                "zh": "他在路口问：“请问，学校在哪儿？”",
+                "pinyin": "Tā zài lùkǒu wèn: “Qǐngwèn, xuéxiào zài nǎr?”",
+                "en": "At the intersection he asked, “Excuse me, where's the school?”"
+              }
             },
             {
               "id": "hsk-166-s1-p2",
@@ -4304,7 +4923,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-166-s1-p2-e1",
+              "example": {
+                "id": "hsk-166-s1-p2-e1",
+                "zh": "她忘了带手机，问我：“请问，现在几点？”",
+                "pinyin": "Tā wàng le dài shǒujī, wèn wǒ: “Qǐngwèn, xiànzài jǐ diǎn?”",
+                "en": "She forgot her phone and asked me, “Excuse me, what time is it?”"
+              }
             }
           ]
         }
@@ -4359,7 +4984,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-167-s1-e1"
+              "example_id": "hsk-167-s1-p1-e1",
+              "example": {
+                "id": "hsk-167-s1-p1-e1",
+                "zh": "他每天坐车去学校。",
+                "pinyin": "Tā měitiān zuò chē qù xuéxiào.",
+                "en": "He takes a bus to school every day."
+              }
             },
             {
               "id": "hsk-167-s1-p2",
@@ -4385,7 +5016,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-167-s1-p2-e1",
+              "example": {
+                "id": "hsk-167-s1-p2-e1",
+                "zh": "妈妈今天去医院看爷爷。",
+                "pinyin": "Māma jīntiān qù yīyuàn kàn yéye.",
+                "en": "Mom is going to the hospital to visit Grandpa today."
+              }
             }
           ]
         }
@@ -4440,7 +5077,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-171-s1-p1-e1",
+              "example": {
+                "id": "hsk-171-s1-p1-e1",
+                "zh": "很高兴认识你！",
+                "pinyin": "Hěn gāoxìng rènshi nǐ!",
+                "en": "Nice to meet you!"
+              }
             },
             {
               "id": "hsk-171-s1-p2",
@@ -4466,7 +5109,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-171-s1-e1"
+              "example_id": "hsk-171-s1-p2-e1",
+              "example": {
+                "id": "hsk-171-s1-p2-e1",
+                "zh": "我上过他的课，所以认识这位老师。",
+                "pinyin": "Wǒ shàng guo tā de kè, suǒyǐ rènshi zhè wèi lǎoshī.",
+                "en": "I know this teacher because I've taken his class."
+              }
             }
           ]
         },
@@ -4505,7 +5154,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-171-s2-e1"
+              "example_id": "hsk-171-s2-p1-e1",
+              "example": {
+                "id": "hsk-171-s2-p1-e1",
+                "zh": "我认识这个字，但是不会写。",
+                "pinyin": "Wǒ rènshi zhège zì, dànshì bú huì xiě.",
+                "en": "I recognize this character, but I can't write it."
+              }
             },
             {
               "id": "hsk-171-s2-p2",
@@ -4531,7 +5186,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-171-s2-p2-e1",
+              "example": {
+                "id": "hsk-171-s2-p2-e1",
+                "zh": "我第一次来这里，不认识路。",
+                "pinyin": "Wǒ dì-yī cì lái zhèli, bú rènshi lù.",
+                "en": "It's my first time here, so I don't know my way around."
+              }
             }
           ]
         }
@@ -4586,7 +5247,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-174-s1-e1"
+              "example_id": "hsk-174-s1-p1-e1",
+              "example": {
+                "id": "hsk-174-s1-p1-e1",
+                "zh": "车来了，大家排队上车。",
+                "pinyin": "Chē lái le, dàjiā páiduì shàng chē.",
+                "en": "The bus is here. Everyone, line up to get on."
+              }
             },
             {
               "id": "hsk-174-s1-p2",
@@ -4612,7 +5279,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-174-s1-p2-e1",
+              "example": {
+                "id": "hsk-174-s1-p2-e1",
+                "zh": "教室在二楼，我们上楼吧。",
+                "pinyin": "Jiàoshì zài èr lóu, wǒmen shàng lóu ba.",
+                "en": "The classroom is on the second floor. Let's go upstairs."
+              }
             }
           ]
         }
@@ -4667,7 +5340,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-175-s1-e1"
+              "example_id": "hsk-175-s1-p1-e1",
+              "example": {
+                "id": "hsk-175-s1-p1-e1",
+                "zh": "爸爸今天上班，明天休息。",
+                "pinyin": "Bàba jīntiān shàngbān, míngtiān xiūxi.",
+                "en": "Dad's working today and has tomorrow off."
+              }
             },
             {
               "id": "hsk-175-s1-p2",
@@ -4693,7 +5372,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-175-s1-p2-e1",
+              "example": {
+                "id": "hsk-175-s1-p2-e1",
+                "zh": "今天下雨，她打算开车上班。",
+                "pinyin": "Jīntiān xiàyǔ, tā dǎsuàn kāichē shàngbān.",
+                "en": "It's raining today, so she plans to drive to work."
+              }
             }
           ]
         }
@@ -4748,7 +5433,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-177-s1-e1"
+              "example_id": "hsk-177-s1-p1-e1",
+              "example": {
+                "id": "hsk-177-s1-p1-e1",
+                "zh": "现在八点半，我们九点上课。",
+                "pinyin": "Xiànzài bā diǎn bàn, wǒmen jiǔ diǎn shàngkè.",
+                "en": "It's eight thirty now. Our class starts at nine."
+              }
             },
             {
               "id": "hsk-177-s1-p2",
@@ -4774,7 +5465,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-177-s1-p2-e1",
+              "example": {
+                "id": "hsk-177-s1-p2-e1",
+                "zh": "我们今天在教室上课，不在网上上课。",
+                "pinyin": "Wǒmen jīntiān zài jiàoshì shàngkè, bú zài wǎngshàng shàngkè.",
+                "en": "Today's class is in the classroom, not online."
+              }
             }
           ]
         }
@@ -4829,7 +5526,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-179-s1-e1"
+              "example_id": "hsk-179-s1-p1-e1",
+              "example": {
+                "id": "hsk-179-s1-p1-e1",
+                "zh": "弟弟吃完早饭就去上学。",
+                "pinyin": "Dìdi chī wán zǎofàn jiù qù shàngxué.",
+                "en": "My younger brother goes to school as soon as he finishes breakfast."
+              }
             },
             {
               "id": "hsk-179-s1-p2",
@@ -4846,7 +5549,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-179-s1-p2-e1",
+              "example": {
+                "id": "hsk-179-s1-p2-e1",
+                "zh": "她以前在北京上学，现在在上海工作。",
+                "pinyin": "Tā yǐqián zài Běijīng shàngxué, xiànzài zài Shànghǎi gōngzuò.",
+                "en": "She used to go to school in Beijing and now works in Shanghai."
+              }
             }
           ]
         }
@@ -4901,7 +5610,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-180-s1-p1-e1",
+              "example": {
+                "id": "hsk-180-s1-p1-e1",
+                "zh": "我们还少一个人，能请小王来吗？",
+                "pinyin": "Wǒmen hái shǎo yí ge rén, néng qǐng Xiǎo Wáng lái ma?",
+                "en": "We're still one person short. Can we ask Xiao Wang to come?"
+              }
             },
             {
               "id": "hsk-180-s1-p2",
@@ -4927,7 +5642,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-180-s1-p2-e1",
+              "example": {
+                "id": "hsk-180-s1-p2-e1",
+                "zh": "你写的名字少了一个字。",
+                "pinyin": "Nǐ xiě de míngzi shǎo le yí ge zì.",
+                "en": "A character is missing from the name you wrote."
+              }
             }
           ]
         }
@@ -4982,7 +5703,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-182-s1-e1"
+              "example_id": "hsk-182-s1-p1-e1",
+              "example": {
+                "id": "hsk-182-s1-p1-e1",
+                "zh": "我昨天生病了，没能去上学。",
+                "pinyin": "Wǒ zuótiān shēngbìng le, méi néng qù shàngxué.",
+                "en": "I got sick yesterday and couldn't go to school."
+              }
             },
             {
               "id": "hsk-182-s1-p2",
@@ -5008,7 +5735,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-182-s1-p2-e1",
+              "example": {
+                "id": "hsk-182-s1-p2-e1",
+                "zh": "不好好休息，就容易生病。",
+                "pinyin": "Bù hǎohāo xiūxi, jiù róngyì shēngbìng.",
+                "en": "If you don't get enough rest, you can get sick more easily."
+              }
             }
           ]
         }
@@ -5063,7 +5796,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-186-s1-p1-e1",
+              "example": {
+                "id": "hsk-186-s1-p1-e1",
+                "zh": "我哥哥是学生，还没工作。",
+                "pinyin": "Wǒ gēge shì xuésheng, hái méi gōngzuò.",
+                "en": "My older brother is a student and hasn't started working yet."
+              }
             },
             {
               "id": "hsk-186-s1-p2",
@@ -5089,7 +5828,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-186-s1-p2-e1",
+              "example": {
+                "id": "hsk-186-s1-p2-e1",
+                "zh": "你看，这是一本书，不是一本杂志。",
+                "pinyin": "Nǐ kàn, zhè shì yì běn shū, bú shì yì běn zázhì.",
+                "en": "Look, this is a book, not a magazine."
+              }
             }
           ]
         }
@@ -5144,7 +5889,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-192-s1-e1"
+              "example_id": "hsk-192-s1-p1-e1",
+              "example": {
+                "id": "hsk-192-s1-p1-e1",
+                "zh": "弟弟昨晚睡得很早，今天起床也早。",
+                "pinyin": "Dìdi zuówǎn shuì de hěn zǎo, jīntiān qǐchuáng yě zǎo.",
+                "en": "My younger brother went to sleep early last night and got up early today too."
+              }
             },
             {
               "id": "hsk-192-s1-p2",
@@ -5170,7 +5921,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-192-s1-p2-e1",
+              "example": {
+                "id": "hsk-192-s1-p2-e1",
+                "zh": "我有点儿累，想睡一会儿。",
+                "pinyin": "Wǒ yǒudiǎnr lèi, xiǎng shuì yíhuìr.",
+                "en": "I'm a little tired and want to sleep for a while."
+              }
             }
           ]
         }
@@ -5225,7 +5982,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-195-s1-e1"
+              "example_id": "hsk-195-s1-p1-e1",
+              "example": {
+                "id": "hsk-195-s1-p1-e1",
+                "zh": "他平时晚上十点睡觉。",
+                "pinyin": "Tā píngshí wǎnshang shí diǎn shuìjiào.",
+                "en": "He usually goes to bed at ten at night."
+              }
             },
             {
               "id": "hsk-195-s1-p2",
@@ -5251,7 +6014,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-195-s1-p2-e1",
+              "example": {
+                "id": "hsk-195-s1-p2-e1",
+                "zh": "你明天要早起，今晚早点睡觉吧。",
+                "pinyin": "Nǐ míngtiān yào zǎoqǐ, jīnwǎn zǎodiǎn shuìjiào ba.",
+                "en": "You have to get up early tomorrow, so go to bed a bit earlier tonight."
+              }
             }
           ]
         }
@@ -5306,7 +6075,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-196-s1-p1-e1",
+              "example": {
+                "id": "hsk-196-s1-p1-e1",
+                "zh": "在汉语课上，我们都说汉语。",
+                "pinyin": "Zài Hànyǔ kè shang, wǒmen dōu shuō Hànyǔ.",
+                "en": "We all speak Chinese in Chinese class."
+              }
             },
             {
               "id": "hsk-196-s1-p2",
@@ -5332,7 +6107,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-196-s1-p2-e1",
+              "example": {
+                "id": "hsk-196-s1-p2-e1",
+                "zh": "别人帮了你，记得说谢谢。",
+                "pinyin": "Biérén bāng le nǐ, jìde shuō xièxie.",
+                "en": "When someone helps you, remember to say thank you."
+              }
             },
             {
               "id": "hsk-196-s1-p3",
@@ -5358,7 +6139,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-196-s1-e1"
+              "example_id": "hsk-196-s1-p3-e1",
+              "example": {
+                "id": "hsk-196-s1-p3-e1",
+                "zh": "老师说得很慢，我听懂了。",
+                "pinyin": "Lǎoshī shuō de hěn màn, wǒ tīngdǒng le.",
+                "en": "The teacher spoke slowly, so I understood."
+              }
             }
           ]
         }
@@ -5413,7 +6200,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-197-s1-p1-e1",
+              "example": {
+                "id": "hsk-197-s1-p1-e1",
+                "zh": "他正在门口和朋友说话。",
+                "pinyin": "Tā zhèngzài ménkǒu hé péngyou shuōhuà.",
+                "en": "He's talking to a friend by the door."
+              }
             },
             {
               "id": "hsk-197-s1-p2",
@@ -5430,7 +6223,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "表达自然，原表未按小声单列，拓展展示",
-              "example_id": "hsk-197-s1-e1"
+              "example_id": "hsk-197-s1-p2-e1",
+              "example": {
+                "id": "hsk-197-s1-p2-e1",
+                "zh": "图书馆里请小声说话。",
+                "pinyin": "Túshūguǎn li qǐng xiǎoshēng shuōhuà.",
+                "en": "Please speak quietly in the library."
+              }
             }
           ]
         }
@@ -5485,7 +6284,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-209-s1-e1"
+              "example_id": "hsk-209-s1-p1-e1",
+              "example": {
+                "id": "hsk-209-s1-p1-e1",
+                "zh": "我喜欢在回家的路上听音乐。",
+                "pinyin": "Wǒ xǐhuan zài huí jiā de lù shang tīng yīnyuè.",
+                "en": "I like listening to music on my way home."
+              }
             },
             {
               "id": "hsk-209-s1-p2",
@@ -5525,7 +6330,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-209-s1-p2-e1",
+              "example": {
+                "id": "hsk-209-s1-p2-e1",
+                "zh": "大家先听老师说，再做练习。",
+                "pinyin": "Dàjiā xiān tīng lǎoshī shuō, zài zuò liànxí.",
+                "en": "Everyone, listen to the teacher first, then do the exercises."
+              }
             }
           ]
         }
@@ -5580,7 +6391,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-210-s1-p1-e1",
+              "example": {
+                "id": "hsk-210-s1-p1-e1",
+                "zh": "我在门口听见声音，就停了下来。",
+                "pinyin": "Wǒ zài ménkǒu tīngjiàn shēngyīn, jiù tíng le xiàlai.",
+                "en": "I heard a sound by the door and stopped."
+              }
             },
             {
               "id": "hsk-210-s1-p2",
@@ -5620,7 +6437,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-210-s1-p2-e1",
+              "example": {
+                "id": "hsk-210-s1-p2-e1",
+                "zh": "虽然门关着，我还是能听见他说话。",
+                "pinyin": "Suīrán mén guānzhe, wǒ háishi néng tīngjiàn tā shuōhuà.",
+                "en": "Even with the door closed, I can still hear him speak."
+              }
             }
           ]
         }
@@ -5675,7 +6498,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-214-s1-e1"
+              "example_id": "hsk-214-s1-p1-e1",
+              "example": {
+                "id": "hsk-214-s1-p1-e1",
+                "zh": "我们下午去公园一起玩吧！",
+                "pinyin": "Wǒmen xiàwǔ qù gōngyuán yìqǐ wán ba!",
+                "en": "Let's go play together in the park this afternoon!"
+              }
             },
             {
               "id": "hsk-214-s1-p2",
@@ -5701,7 +6530,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-214-s1-p2-e1",
+              "example": {
+                "id": "hsk-214-s1-p2-e1",
+                "zh": "吃饭的时候别玩手机。",
+                "pinyin": "Chīfàn de shíhou bié wán shǒujī.",
+                "en": "Don't play on your phone while you're eating."
+              }
             },
             {
               "id": "hsk-214-s1-p3",
@@ -5727,7 +6562,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-214-s1-p3-e1",
+              "example": {
+                "id": "hsk-214-s1-p3-e1",
+                "zh": "做完作业以后，可以玩游戏。",
+                "pinyin": "Zuò wán zuòyè yǐhòu, kěyǐ wán yóuxì.",
+                "en": "You can play games after you finish your homework."
+              }
             }
           ]
         }
@@ -5782,7 +6623,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-219-s1-e1"
+              "example_id": "hsk-219-s1-p1-e1",
+              "example": {
+                "id": "hsk-219-s1-p1-e1",
+                "zh": "这个字我不会写，明天去问老师。",
+                "pinyin": "Zhège zì wǒ bú huì xiě, míngtiān qù wèn lǎoshī.",
+                "en": "I don't know how to write this character. I'll ask the teacher tomorrow."
+              }
             },
             {
               "id": "hsk-219-s1-p2",
@@ -5808,7 +6655,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-219-s1-p2-e1",
+              "example": {
+                "id": "hsk-219-s1-p2-e1",
+                "zh": "上课前，我想问一个问题。",
+                "pinyin": "Shàngkè qián, wǒ xiǎng wèn yí ge wèntí.",
+                "en": "I'd like to ask a question before class."
+              }
             }
           ]
         }
@@ -5863,7 +6716,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-225-s1-e1"
+              "example_id": "hsk-225-s1-p1-e1",
+              "example": {
+                "id": "hsk-225-s1-p1-e1",
+                "zh": "到学校门口，请提醒我下车。",
+                "pinyin": "Dào xuéxiào ménkǒu, qǐng tíxǐng wǒ xià chē.",
+                "en": "Remind me to get off when we reach the school entrance."
+              }
             },
             {
               "id": "hsk-225-s1-p2",
@@ -5889,7 +6748,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-225-s1-p2-e1",
+              "example": {
+                "id": "hsk-225-s1-p2-e1",
+                "zh": "饭做好了，快下楼吃饭吧！",
+                "pinyin": "Fàn zuòhǎo le, kuài xià lóu chīfàn ba!",
+                "en": "Dinner's ready. Come downstairs and eat!"
+              }
             }
           ]
         },
@@ -5942,7 +6807,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-225-s2-e1"
+              "example_id": "hsk-225-s2-p1-e1",
+              "example": {
+                "id": "hsk-225-s2-p1-e1",
+                "zh": "外面在下雨，我们在家看电影吧。",
+                "pinyin": "Wàimian zài xiàyǔ, wǒmen zài jiā kàn diànyǐng ba.",
+                "en": "It's raining outside. Let's watch a movie at home."
+              }
             },
             {
               "id": "hsk-225-s2-p2",
@@ -5968,7 +6839,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-225-s2-p2-e1",
+              "example": {
+                "id": "hsk-225-s2-p2-e1",
+                "zh": "昨晚下雪了，今天可以去玩雪。",
+                "pinyin": "Zuówǎn xiàxuě le, jīntiān kěyǐ qù wán xuě.",
+                "en": "It snowed last night, so we can go play in the snow today."
+              }
             }
           ]
         }
@@ -6023,7 +6900,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-226-s1-p1-e1",
+              "example": {
+                "id": "hsk-226-s1-p1-e1",
+                "zh": "今天下雨，出门记得带伞。",
+                "pinyin": "Jīntiān xiàyǔ, chūmén jìde dài sǎn.",
+                "en": "It's raining today. Remember to take an umbrella when you go out."
+              }
             },
             {
               "id": "hsk-226-s1-p2",
@@ -6049,7 +6932,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-226-s1-p2-e1",
+              "example": {
+                "id": "hsk-226-s1-p2-e1",
+                "zh": "我们刚出门，外面就开始下雨了。",
+                "pinyin": "Wǒmen gāng chūmén, wàimian jiù kāishǐ xiàyǔ le.",
+                "en": "It started raining as soon as we went outside."
+              }
             }
           ]
         }
@@ -6104,7 +6993,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-227-s1-e1"
+              "example_id": "hsk-227-s1-p1-e1",
+              "example": {
+                "id": "hsk-227-s1-p1-e1",
+                "zh": "她今天六点下班，七点到家。",
+                "pinyin": "Tā jīntiān liù diǎn xiàbān, qī diǎn dào jiā.",
+                "en": "She gets off work at six and gets home at seven today."
+              }
             },
             {
               "id": "hsk-227-s1-p2",
@@ -6144,7 +7039,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-227-s1-p2-e1",
+              "example": {
+                "id": "hsk-227-s1-p2-e1",
+                "zh": "爸爸通常下班回家就做饭。",
+                "pinyin": "Bàba tōngcháng xiàbān huí jiā jiù zuòfàn.",
+                "en": "Dad usually starts cooking as soon as he gets home from work."
+              }
             }
           ]
         }
@@ -6213,7 +7114,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-228-s1-e1"
+              "example_id": "hsk-228-s1-p1-e1",
+              "example": {
+                "id": "hsk-228-s1-p1-e1",
+                "zh": "今天十一点下课，我们一起吃午饭吧。",
+                "pinyin": "Jīntiān shíyī diǎn xiàkè, wǒmen yìqǐ chī wǔfàn ba.",
+                "en": "Class ends at eleven today. Let's have lunch together."
+              }
             },
             {
               "id": "hsk-228-s1-p2",
@@ -6267,7 +7174,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-228-s1-p2-e1",
+              "example": {
+                "id": "hsk-228-s1-p2-e1",
+                "zh": "今天我们下课去吃饭吧。",
+                "pinyin": "Jīntiān wǒmen xiàkè qù chīfàn ba.",
+                "en": "Let's get something to eat after class today."
+              }
             }
           ]
         }
@@ -6336,7 +7249,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-229-s1-p1-e1",
+              "example": {
+                "id": "hsk-229-s1-p1-e1",
+                "zh": "我想买书，你知道哪儿有书店吗？",
+                "pinyin": "Wǒ xiǎng mǎi shū, nǐ zhīdào nǎr yǒu shūdiàn ma?",
+                "en": "I want to buy a book. Do you know where there's a bookstore?"
+              }
             },
             {
               "id": "hsk-229-s1-p2",
@@ -6376,7 +7295,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-229-s1-p2-e1",
+              "example": {
+                "id": "hsk-229-s1-p2-e1",
+                "zh": "外面太热了，我想喝水。",
+                "pinyin": "Wàimian tài rè le, wǒ xiǎng hē shuǐ.",
+                "en": "It's too hot outside. I want some water."
+              }
             }
           ]
         },
@@ -6415,7 +7340,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-229-s2-e1"
+              "example_id": "hsk-229-s2-p1-e1",
+              "example": {
+                "id": "hsk-229-s2-p1-e1",
+                "zh": "她一个人在外地工作，有时候很想妈妈。",
+                "pinyin": "Tā yí ge rén zài wàidì gōngzuò, yǒushíhou hěn xiǎng māma.",
+                "en": "She works away from home on her own and sometimes really misses her mom."
+              }
             },
             {
               "id": "hsk-229-s2-p2",
@@ -6441,7 +7372,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-229-s2-p2-e1",
+              "example": {
+                "id": "hsk-229-s2-p2-e1",
+                "zh": "刚到北京的时候，我有点想家。",
+                "pinyin": "Gāng dào Běijīng de shíhou, wǒ yǒudiǎn xiǎng jiā.",
+                "en": "I felt a little homesick when I first arrived in Beijing."
+              }
             }
           ]
         },
@@ -6480,7 +7417,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-229-s3-e1"
+              "example_id": "hsk-229-s3-p1-e1",
+              "example": {
+                "id": "hsk-229-s3-p1-e1",
+                "zh": "先想一想，再告诉我你的答案。",
+                "pinyin": "Xiān xiǎng yi xiǎng, zài gàosu wǒ nǐ de dá'àn.",
+                "en": "Think it over first, then tell me your answer."
+              }
             },
             {
               "id": "hsk-229-s3-p2",
@@ -6506,7 +7449,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-229-s3-p2-e1",
+              "example": {
+                "id": "hsk-229-s3-p2-e1",
+                "zh": "手机坏了，我得想办法联系她。",
+                "pinyin": "Shǒujī huài le, wǒ děi xiǎng bànfǎ liánxì tā.",
+                "en": "My phone is broken, so I need to find a way to get in touch with her."
+              }
             }
           ]
         }
@@ -6561,7 +7510,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-238-s1-e1"
+              "example_id": "hsk-238-s1-p1-e1",
+              "example": {
+                "id": "hsk-238-s1-p1-e1",
+                "zh": "交作业前，别忘了写名字。",
+                "pinyin": "Jiāo zuòyè qián, bié wàng le xiě míngzi.",
+                "en": "Don't forget to write your name before you turn in your homework."
+              }
             },
             {
               "id": "hsk-238-s1-p2",
@@ -6587,7 +7542,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-238-s1-p2-e1",
+              "example": {
+                "id": "hsk-238-s1-p2-e1",
+                "zh": "妹妹刚上学，正在学写字。",
+                "pinyin": "Mèimei gāng shàngxué, zhèngzài xué xiě zì.",
+                "en": "My younger sister has just started school and is learning to write."
+              }
             }
           ]
         }
@@ -6642,7 +7603,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-240-s1-e1"
+              "example_id": "hsk-240-s1-p1-e1",
+              "example": {
+                "id": "hsk-240-s1-p1-e1",
+                "zh": "谢谢你，今天我玩得很开心。",
+                "pinyin": "Xièxie nǐ, jīntiān wǒ wán de hěn kāixīn.",
+                "en": "Thank you. I had a great time today."
+              }
             },
             {
               "id": "hsk-240-s1-p2",
@@ -6668,7 +7635,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-240-s1-e1"
+              "example_id": "hsk-240-s1-p2-e1",
+              "example": {
+                "id": "hsk-240-s1-p2-e1",
+                "zh": "谢谢你的帮助，我终于找到手机了。",
+                "pinyin": "Xièxie nǐ de bāngzhù, wǒ zhōngyú zhǎodào shǒujī le.",
+                "en": "Thanks for your help. I finally found my phone."
+              }
             }
           ]
         }
@@ -6723,7 +7696,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-241-s1-e1"
+              "example_id": "hsk-241-s1-p1-e1",
+              "example": {
+                "id": "hsk-241-s1-p1-e1",
+                "zh": "我很喜欢这本书，已经看了两遍。",
+                "pinyin": "Wǒ hěn xǐhuan zhè běn shū, yǐjīng kàn le liǎng biàn.",
+                "en": "I really like this book. I've already read it twice."
+              }
             },
             {
               "id": "hsk-241-s1-p2",
@@ -6763,7 +7742,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-241-s1-p2-e1",
+              "example": {
+                "id": "hsk-241-s1-p2-e1",
+                "zh": "她从小就喜欢唱歌。",
+                "pinyin": "Tā cóngxiǎo jiù xǐhuan chànggē.",
+                "en": "She's loved singing since she was little."
+              }
             }
           ]
         }
@@ -6818,7 +7803,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-246-s1-e1"
+              "example_id": "hsk-246-s1-p1-e1",
+              "example": {
+                "id": "hsk-246-s1-p1-e1",
+                "zh": "走了这么久，我们坐下来休息一下吧。",
+                "pinyin": "Zǒu le zhème jiǔ, wǒmen zuòxiàlai xiūxi yíxià ba.",
+                "en": "We've been walking for a long time. Let's sit down and rest for a bit."
+              }
             },
             {
               "id": "hsk-246-s1-p2",
@@ -6844,7 +7835,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-246-s1-p2-e1",
+              "example": {
+                "id": "hsk-246-s1-p2-e1",
+                "zh": "我今天不舒服，想在家休息。",
+                "pinyin": "Wǒ jīntiān bù shūfu, xiǎng zài jiā xiūxi.",
+                "en": "I don't feel well today. I'd like to stay home and rest."
+              }
             }
           ]
         }
@@ -6899,7 +7896,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-247-s1-e1"
+              "example_id": "hsk-247-s1-p1-e1",
+              "example": {
+                "id": "hsk-247-s1-p1-e1",
+                "zh": "她每天晚上用手机学汉语。",
+                "pinyin": "Tā měitiān wǎnshang yòng shǒujī xué Hànyǔ.",
+                "en": "She uses her phone to learn Chinese every evening."
+              }
             },
             {
               "id": "hsk-247-s1-p2",
@@ -6925,7 +7928,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-247-s1-p2-e1",
+              "example": {
+                "id": "hsk-247-s1-p2-e1",
+                "zh": "我哥哥下个月开始学开车。",
+                "pinyin": "Wǒ gēge xià ge yuè kāishǐ xué kāichē.",
+                "en": "My older brother will start learning to drive next month."
+              }
             }
           ]
         }
@@ -6980,7 +7989,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-250-s1-e1"
+              "example_id": "hsk-250-s1-p1-e1",
+              "example": {
+                "id": "hsk-250-s1-p1-e1",
+                "zh": "他来北京学习汉语。",
+                "pinyin": "Tā lái Běijīng xuéxí Hànyǔ.",
+                "en": "He came to Beijing to study Chinese."
+              }
             },
             {
               "id": "hsk-250-s1-p2",
@@ -7006,7 +8021,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": "hsk-250-s1-e1"
+              "example_id": "hsk-250-s1-p2-e1",
+              "example": {
+                "id": "hsk-250-s1-p2-e1",
+                "zh": "我们每周三在图书馆一起学习。",
+                "pinyin": "Wǒmen měi zhōusān zài túshūguǎn yìqǐ xuéxí.",
+                "en": "We study together at the library every Wednesday."
+              }
             }
           ]
         }
@@ -7061,7 +8082,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-252-s1-e1"
+              "example_id": "hsk-252-s1-p1-e1",
+              "example": {
+                "id": "hsk-252-s1-p1-e1",
+                "zh": "您好，我想要一杯水。",
+                "pinyin": "Nín hǎo, wǒ xiǎng yào yì bēi shuǐ.",
+                "en": "Hello, I'd like a glass of water."
+              }
             },
             {
               "id": "hsk-252-s1-p2",
@@ -7087,7 +8114,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-252-s1-p2-e1",
+              "example": {
+                "id": "hsk-252-s1-p2-e1",
+                "zh": "除了这个菜，我还要一碗米饭。",
+                "pinyin": "Chúle zhège cài, wǒ hái yào yì wǎn mǐfàn.",
+                "en": "I'd like a bowl of rice with this dish as well."
+              }
             }
           ]
         },
@@ -7140,7 +8173,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-252-s2-e1"
+              "example_id": "hsk-252-s2-p1-e1",
+              "example": {
+                "id": "hsk-252-s2-p1-e1",
+                "zh": "我等会儿要去学校拿作业。",
+                "pinyin": "Wǒ děnghuìr yào qù xuéxiào ná zuòyè.",
+                "en": "I'm going to school in a little while to pick up my homework."
+              }
             },
             {
               "id": "hsk-252-s2-p2",
@@ -7166,7 +8205,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-252-s2-p2-e1",
+              "example": {
+                "id": "hsk-252-s2-p2-e1",
+                "zh": "天黑下来了，快要下雨了。",
+                "pinyin": "Tiān hēi xiàlai le, kuài yào xiàyǔ le.",
+                "en": "The sky has gotten dark. It's about to rain."
+              }
             }
           ]
         },
@@ -7219,7 +8264,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-252-s3-p1-e1",
+              "example": {
+                "id": "hsk-252-s3-p1-e1",
+                "zh": "明天我们要早点起床，去机场接妈妈。",
+                "pinyin": "Míngtiān wǒmen yào zǎodiǎn qǐchuáng, qù jīchǎng jiē māma.",
+                "en": "We need to get up a little earlier tomorrow to pick up Mom at the airport."
+              }
             },
             {
               "id": "hsk-252-s3-p2",
@@ -7245,7 +8296,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-252-s3-p2-e1",
+              "example": {
+                "id": "hsk-252-s3-p2-e1",
+                "zh": "医生说我今天要休息。",
+                "pinyin": "Yīshēng shuō wǒ jīntiān yào xiūxi.",
+                "en": "The doctor says I need to rest today."
+              }
             }
           ]
         }
@@ -7300,7 +8357,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-263-s1-e1"
+              "example_id": "hsk-263-s1-p1-e1",
+              "example": {
+                "id": "hsk-263-s1-p1-e1",
+                "zh": "你明天有时间和我一起吃饭吗？",
+                "pinyin": "Nǐ míngtiān yǒu shíjiān hé wǒ yìqǐ chīfàn ma?",
+                "en": "Do you have time to eat with me tomorrow?"
+              }
             },
             {
               "id": "hsk-263-s1-p2",
@@ -7326,7 +8389,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-263-s1-p2-e1",
+              "example": {
+                "id": "hsk-263-s1-p2-e1",
+                "zh": "你有手机吗？我想借来打个电话。",
+                "pinyin": "Nǐ yǒu shǒujī ma? Wǒ xiǎng jiè lái dǎ ge diànhuà.",
+                "en": "Do you have a phone? I'd like to borrow it to make a call."
+              }
             }
           ]
         },
@@ -7379,7 +8448,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-263-s2-e1"
+              "example_id": "hsk-263-s2-p1-e1",
+              "example": {
+                "id": "hsk-263-s2-p1-e1",
+                "zh": "我的房间里有一张桌子，桌子上有一盏灯。",
+                "pinyin": "Wǒ de fángjiān li yǒu yì zhāng zhuōzi, zhuōzi shang yǒu yì zhǎn dēng.",
+                "en": "There's a table in my room with a lamp on it."
+              }
             },
             {
               "id": "hsk-263-s2-p2",
@@ -7419,7 +8494,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-263-s2-p2-e1",
+              "example": {
+                "id": "hsk-263-s2-p2-e1",
+                "zh": "我们学校有图书馆，下午可以去借书。",
+                "pinyin": "Wǒmen xuéxiào yǒu túshūguǎn, xiàwǔ kěyǐ qù jiè shū.",
+                "en": "Our school has a library. We can go borrow books this afternoon."
+              }
             }
           ]
         }
@@ -7474,7 +8555,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-271-s1-e1"
+              "example_id": "hsk-271-s1-p1-e1",
+              "example": {
+                "id": "hsk-271-s1-p1-e1",
+                "zh": "我还在学校，要晚一点回家。",
+                "pinyin": "Wǒ hái zài xuéxiào, yào wǎn yìdiǎn huí jiā.",
+                "en": "I'm still at school. I'll be home a little later."
+              }
             },
             {
               "id": "hsk-271-s1-p2",
@@ -7500,7 +8587,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-271-s1-p2-e1",
+              "example": {
+                "id": "hsk-271-s1-p2-e1",
+                "zh": "我今天晚上在家，你可以来找我。",
+                "pinyin": "Wǒ jīntiān wǎnshang zài jiā, nǐ kěyǐ lái zhǎo wǒ.",
+                "en": "I'll be home this evening. You can come see me."
+              }
             }
           ]
         }
@@ -7555,7 +8648,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-272-s1-e1"
+              "example_id": "hsk-272-s1-p1-e1",
+              "example": {
+                "id": "hsk-272-s1-p1-e1",
+                "zh": "走出教室前，她说：“老师，再见！”",
+                "pinyin": "Zǒu chū jiàoshì qián, tā shuō: “Lǎoshī, zàijiàn!”",
+                "en": "Before leaving the classroom, she said goodbye to her teacher."
+              }
             },
             {
               "id": "hsk-272-s1-p2",
@@ -7581,7 +8680,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-272-s1-p2-e1",
+              "example": {
+                "id": "hsk-272-s1-p2-e1",
+                "zh": "我们在机场和朋友说再见。",
+                "pinyin": "Wǒmen zài jīchǎng hé péngyou shuō zàijiàn.",
+                "en": "We said goodbye to our friends at the airport."
+              }
             }
           ]
         }
@@ -7636,7 +8741,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-278-s1-p1-e1",
+              "example": {
+                "id": "hsk-278-s1-p1-e1",
+                "zh": "我在找手机，你看见了吗？",
+                "pinyin": "Wǒ zài zhǎo shǒujī, nǐ kànjiàn le ma?",
+                "en": "I'm looking for my phone. Have you seen it?"
+              }
             },
             {
               "id": "hsk-278-s1-p2",
@@ -7662,7 +8773,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-278-s1-p2-e1",
+              "example": {
+                "id": "hsk-278-s1-p2-e1",
+                "zh": "她毕业以后想在北京找工作。",
+                "pinyin": "Tā bìyè yǐhòu xiǎng zài Běijīng zhǎo gōngzuò.",
+                "en": "After graduating, she wants to look for work in Beijing."
+              }
             }
           ]
         },
@@ -7701,7 +8818,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-278-s2-e1"
+              "example_id": "hsk-278-s2-p1-e1",
+              "example": {
+                "id": "hsk-278-s2-p1-e1",
+                "zh": "您好，我找王老师。",
+                "pinyin": "Nín hǎo, wǒ zhǎo Wáng lǎoshī.",
+                "en": "Hello, I'd like to speak to Teacher Wang."
+              }
             },
             {
               "id": "hsk-278-s2-p2",
@@ -7727,7 +8850,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-278-s2-p2-e1",
+              "example": {
+                "id": "hsk-278-s2-p2-e1",
+                "zh": "有人找你，在门口等着呢。",
+                "pinyin": "Yǒu rén zhǎo nǐ, zài ménkǒu děngzhe ne.",
+                "en": "Someone's here to see you. They're waiting by the door."
+              }
             }
           ]
         }
@@ -7782,7 +8911,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-288-s1-p1-e1",
+              "example": {
+                "id": "hsk-288-s1-p1-e1",
+                "zh": "你知道答案吗？",
+                "pinyin": "Nǐ zhīdào dá'àn ma?",
+                "en": "Do you know the answer?"
+              }
             },
             {
               "id": "hsk-288-s1-p2",
@@ -7808,7 +8943,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-288-s1-e1"
+              "example_id": "hsk-288-s1-p2-e1",
+              "example": {
+                "id": "hsk-288-s1-p2-e1",
+                "zh": "我知道他住在哪儿，可以带你去。",
+                "pinyin": "Wǒ zhīdào tā zhù zài nǎr, kěyǐ dài nǐ qù.",
+                "en": "I know where he lives and can take you there."
+              }
             }
           ]
         }
@@ -7854,7 +8995,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-294-s1-e1"
+              "example_id": "hsk-294-s1-p1-e1",
+              "example": {
+                "id": "hsk-294-s1-p1-e1",
+                "zh": "我姐姐住在北京，我们常打电话。",
+                "pinyin": "Wǒ jiějie zhù zài Běijīng, wǒmen cháng dǎ diànhuà.",
+                "en": "My older sister lives in Beijing. We often call each other."
+              }
             },
             {
               "id": "hsk-294-s1-p2",
@@ -7894,7 +9041,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-294-s1-p2-e1",
+              "example": {
+                "id": "hsk-294-s1-p2-e1",
+                "zh": "我们打算在这家酒店住三天。",
+                "pinyin": "Wǒmen dǎsuàn zài zhè jiā jiǔdiàn zhù sān tiān.",
+                "en": "We're planning to stay at this hotel for three days."
+              }
             }
           ]
         }
@@ -7949,7 +9102,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-297-s1-e1"
+              "example_id": "hsk-297-s1-p1-e1",
+              "example": {
+                "id": "hsk-297-s1-p1-e1",
+                "zh": "那把椅子坏了，请坐这里。",
+                "pinyin": "Nà bǎ yǐzi huài le, qǐng zuò zhèli.",
+                "en": "That chair is broken. Please sit here."
+              }
             },
             {
               "id": "hsk-297-s1-p2",
@@ -7975,7 +9134,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-297-s1-p2-e1",
+              "example": {
+                "id": "hsk-297-s1-p2-e1",
+                "zh": "孩子坐在椅子上看书。",
+                "pinyin": "Háizi zuò zài yǐzi shang kàn shū.",
+                "en": "The child is sitting in a chair reading."
+              }
             }
           ]
         },
@@ -8014,7 +9179,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-297-s2-e1"
+              "example_id": "hsk-297-s2-p1-e1",
+              "example": {
+                "id": "hsk-297-s2-p1-e1",
+                "zh": "我们明天坐飞机去上海。",
+                "pinyin": "Wǒmen míngtiān zuò fēijī qù Shànghǎi.",
+                "en": "We're flying to Shanghai tomorrow."
+              }
             },
             {
               "id": "hsk-297-s2-p2",
@@ -8040,7 +9211,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-297-s2-p2-e1",
+              "example": {
+                "id": "hsk-297-s2-p2-e1",
+                "zh": "路有点远，我们坐车去吧。",
+                "pinyin": "Lù yǒudiǎn yuǎn, wǒmen zuò chē qù ba.",
+                "en": "It's a little far. Let's take a bus."
+              }
             }
           ]
         }
@@ -8109,7 +9286,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-298-s1-e1"
+              "example_id": "hsk-298-s1-p1-e1",
+              "example": {
+                "id": "hsk-298-s1-p1-e1",
+                "zh": "爸爸在厨房做饭，一会儿就能吃了。",
+                "pinyin": "Bàba zài chúfáng zuòfàn, yíhuìr jiù néng chī le.",
+                "en": "Dad's cooking in the kitchen. We'll be able to eat soon."
+              }
             },
             {
               "id": "hsk-298-s1-p2",
@@ -8135,7 +9318,13 @@
               ],
               "teaching_layer": "拓展",
               "layer_basis": "至少一个已标记搭配词或整条短语的主等级高于一级",
-              "example_id": null
+              "example_id": "hsk-298-s1-p2-e1",
+              "example": {
+                "id": "hsk-298-s1-p2-e1",
+                "zh": "他每天晚饭前先做作业。",
+                "pinyin": "Tā měitiān wǎnfàn qián xiān zuò zuòyè.",
+                "en": "He does his homework before dinner every day."
+              }
             }
           ]
         }
@@ -8190,7 +9379,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": "hsk-299-s1-e1"
+              "example_id": "hsk-299-s1-p1-e1",
+              "example": {
+                "id": "hsk-299-s1-p1-e1",
+                "zh": "今天不出去吃，我们在家做饭吧。",
+                "pinyin": "Jīntiān bù chūqu chī, wǒmen zài jiā zuòfàn ba.",
+                "en": "Let's cook at home today instead of eating out."
+              }
             },
             {
               "id": "hsk-299-s1-p2",
@@ -8230,7 +9425,13 @@
               ],
               "teaching_layer": "核心候选",
               "layer_basis": "已标记搭配词均可匹配一级；例句、词义及教学难度另行审核",
-              "example_id": null
+              "example_id": "hsk-299-s1-p2-e1",
+              "example": {
+                "id": "hsk-299-s1-p2-e1",
+                "zh": "她下班后先给孩子做饭。",
+                "pinyin": "Tā xiàbān hòu xiān gěi háizi zuòfàn.",
+                "en": "After work, the first thing she does is cook for her child."
+              }
             }
           ]
         }
