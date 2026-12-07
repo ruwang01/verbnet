@@ -430,6 +430,7 @@
 /* The reflection and bright edges carry through nested glass surfaces. */
 :root {
   --paper: #e4efff;
+  --muted: #344f75;
   --line: #6c9bc63b;
   --glass-edge: #fffffff0;
   --glass-reflection: linear-gradient(160deg, #ffffff80, #ffffff12 12%, transparent 40%);
@@ -447,11 +448,12 @@
 body {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 9% 12%, #a7c8fa 0%, transparent 52%),
-    radial-gradient(ellipse at 91% 18%, #a4e3df 0%, transparent 49%),
-    radial-gradient(ellipse at 84% 91%, #bdb5f6 0%, transparent 52%),
-    linear-gradient(153deg, transparent 24%, #fff7 35%, #fff9 40%, transparent 63%),
-    linear-gradient(122deg, #c5defe, #eff8ff 48%, #c3d3fb);
+    linear-gradient(145deg, transparent 23%, #ffffff54 38%, #ffffff85 43%, transparent 61%),
+    radial-gradient(ellipse at 5% 10%, #accdf9, transparent 56%),
+    radial-gradient(ellipse at 97% 6%, #c4edff, transparent 52%),
+    radial-gradient(ellipse 82% 72% at 102% 105%, #182e58, #344c86 24%, #5573b794 44%, transparent 80%),
+    radial-gradient(ellipse 86% 73% at 62% 104%, #5264b6a6, transparent 80%),
+    linear-gradient(122deg, #c9dffc, #fff 48%, #e2f2ff 72%, #cddfff);
   background-attachment: fixed;
 }
 
@@ -489,7 +491,7 @@ body {
   background: var(--glass-inset);
   box-shadow: var(--glass-depth-small);
 }
-.pet-dialogue { background: var(--glass-puppy-panel); }
+.pet-dialogue { background: var(--glass-puppy-panel); color: var(--muted); }
 .pet-rules > div { border-radius: 15px; }
 
 .book-icon {
@@ -582,7 +584,14 @@ body {
 .nav-button[aria-current=page] {
   background: var(--glass-reflection), linear-gradient(145deg, #f0f8fff0, #b8d8fde0);
 }
-.college-footer-inner > span { color: var(--muted); }
+.college-footer-inner > span, .app-credit > span { color: var(--ink); }
+.app-credit > span {
+  padding: .12em .6em;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass-inset);
+  box-shadow: var(--glass-depth-small);
+}
 dialog { background: var(--glass-reflection), linear-gradient(145deg, #eff7ffc7, #d7e9ff99); }
 dialog::backdrop { background: #1b386764; }
 
