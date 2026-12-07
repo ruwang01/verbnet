@@ -246,10 +246,15 @@ function cardSummary(entry, expanded) {
 }
 function reviewNetwork(entry) {
   const branches = entry.senses.map(sense=>{
-    const {example} = sense;
-    const cards = sense.patterns.map(pattern=>`<li class="collocation-card">${collocationContent(pattern,true)}</li>`).join('');
+    const pairs = sense.patterns.map(pattern=>{
+      const {example} = pattern;
+      return `<li class="review-pair">
+        <div class="collocation-card review-phrase">${collocationContent(pattern,true)}</div>
+        <div class="review-example"><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div>
+      </li>`;
+    }).join('');
     return `<section class="review-branch" aria-labelledby="${safe(sense.id)}-review"><h3 id="${safe(sense.id)}-review" lang="zh-CN">${safe(sense.meaning_zh)}</h3>${englishLine(sense.gloss_en)}
-      <div class="review-branch-grid"><div><p class="group-head">Collocations</p><ul class="collocation-grid">${cards}</ul></div><div class="review-example"><p class="group-head">Example sentence</p><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div></div></section>`;
+      <ul class="review-pairs" aria-label="Collocations and matching sentences">${pairs}</ul></section>`;
   }).join('');
   return `<div class="review-network"><div class="review-hub"><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}</div>${hintButtons()}<div class="review-branches" aria-label="All collocations and examples">${branches}</div></div>`;
 }
