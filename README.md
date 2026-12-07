@@ -1,9 +1,9 @@
 # verbnet
 
-北京师范大学国际中文教育学院的汉语动词学习演示。包括 HSK 一级和二级词卡、复习词网、各级八类练习和互动小狗。
+北京师范大学国际中文教育学院的汉语动词学习演示。包括 HSK 一至三级词卡、复习词网、各级八类练习和互动小狗。
 
 - [打开 verbnet](https://ruwang01.github.io/verbnet/)
-- 在 `demo/` 中维护页面、练习和语音生成代码，在 `outputs/` 下的两份 HSK 动词语义网络 JSON 中维护教学数据。
+- 在 `demo/` 中维护页面、练习和语音生成代码，在 `outputs/` 下的三份 HSK 动词语义网络 JSON 中维护教学数据。
 
 语音由 [Kokoro v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 预先合成，使用 [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html) 的普通话女声 `zf_001`，合成速度设为该音色默认速度的 `0.84` 倍。模型采用 Apache 2.0 许可证。模型权重仅在构建时使用，网页直接播放内嵌音频。浏览器普通话语音可在音频缺失或播放失败时接替。
 

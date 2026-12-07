@@ -11,13 +11,13 @@ const availableLevels = new Set(content.entries.map(entry => entry.source.main_g
 const levelNames = ['一级','二级','三级','四级','五级','六级','七至九级'];
 const examples = new Map();
 const patterns = new Map();
-const levelTwoPatterns = new Map();
+const practicePatterns = new Map([...availableLevels].map(level => [level, new Map()]));
 for (const entry of entries.values()) {
   for (const sense of entry.senses) {
     examples.set(sense.example.id, sense.example);
     for (const pattern of sense.patterns) {
       patterns.set(pattern.id, {pattern, level:entry.source.main_grade});
-      if (entry.source.main_grade === 2) levelTwoPatterns.set(pattern.zh, pattern);
+      practicePatterns.get(entry.source.main_grade).set(pattern.zh, pattern);
       examples.set(pattern.example.id, pattern.example);
     }
   }
@@ -173,7 +173,7 @@ function coverView() {
     <main class="wrap" id="main" tabindex="-1"><div class="cover-hero"><section class="cover-copy">
     <p class="section-label">HSK 动词网络</p><h1>从一个动词，<br>学会<em>一句话。</em></h1>
     <p>verbnet 帮中文学习者把词义、发音和真实用法连起来。从「吃」学到「吃苹果」，再把它用进一句话。</p>
-    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一级和二级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
+    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至三级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
     <div class="hero-stage">${puppy(petStatus(10,0,0))}<span class="hero-caption">你的学习搭档</span>
     <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
     <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡','字','自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
@@ -624,7 +624,9 @@ const actions = {
   'start-learn': () => beginLesson('learn'),
   'start-review': () => beginLesson('review'),
   'preview-review': () => {
-    const sample = levelEntries().find(entry => entry.display_word === (activeLevel === 1 ? '吃' : '点'));
+    const word = ['吃','点','收到'][activeLevel - 1];
+    const words = levelEntries();
+    const sample = words.find(entry => entry.display_word === word) ?? words[0];
     beginLesson('review',[sample.id],true);
   },
   'cover-learn': () => { home(); beginLesson('learn'); },

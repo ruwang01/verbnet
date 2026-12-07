@@ -1,15 +1,18 @@
 'use strict';
 
-const practiceData = () => activeLevel === 2
-  ? levelTwoPractice
-  : {questions:practiceQuestions, glosses:practiceGlosses, pairBank, animalQuestions};
+const practiceBanks = {
+  1: {questions:practiceQuestions, glosses:practiceGlosses, pairBank, animalQuestions},
+  2: levelTwoPractice,
+  3: levelThreePractice,
+};
+const practiceData = () => practiceBanks[activeLevel];
 const hasSpeech = () => ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window)
   || (typeof Audio === 'function' && practiceData().questions.hear.every(question => speechPack[question.audio]));
 
 function practiceGloss(word) {
   const gloss = practiceData().glosses[word];
   if (gloss) return gloss;
-  const pattern = levelTwoPatterns.get(word);
+  const pattern = practicePatterns.get(activeLevel).get(word);
   return [pattern.pinyin, pattern.en];
 }
 
@@ -428,6 +431,63 @@ function drawPracticePicture() {
   gradient.addColorStop(0,night?'#dce3fc':'#edf7ff'); gradient.addColorStop(1,night?'#c7d8f8':'#d8e8fe');
   box(0,0,640,282,0,gradient);
   oval(320,248,212,15,'#a2b8db55');
+  if (scene === 'sweep') {
+    box(0,184,640,98,0,'#ead7c3');
+    line([[0,233],[640,233]],'#d9b99a',3);
+    line([[400,42],[305,157]],'#9e6c46',13);
+    fill([[297,148],[324,168],[292,209],[255,185]],'#ce9b53');
+    line([[297,152],[315,167]],'#506d8d',7);
+    for (const [x,y] of [[230,205],[321,217],[343,196],[367,211]]) {
+      oval(x,y,13,5,'#b9783d',-.4);
+      line([[x-8,y+3],[x+8,y-3]],'#785434',2);
+    }
+    line([[310,193],[325,189]],'#faf5ec',3);
+    line([[314,205],[331,201]],'#faf5ec',3);
+    return;
+  }
+  if (scene === 'card') {
+    box(331,62,142,174,16,navy);
+    box(345,76,114,61,9,'#cde9f6');
+    line([[384,106],[396,118],[420,94]],'#397e70',7);
+    for (const y of [152,174,196]) {
+      for (const x of [363,397,431]) box(x,y,17,11,3,'#7996bc');
+    }
+    line([[104,193],[200,173],[278,147]],skin,25);
+    box(217,109,126,72,10,blue);
+    box(228,123,23,16,3,'#ffda91');
+    line([[229,164],[290,164]],'#dcf1ff',4);
+    oval(276,180,20,9,skin,-.3);
+    return;
+  }
+  if (scene === 'leaves') {
+    for (const x of [204,436]) {
+      fill([[x-44,196],[x+44,196],[x+29,246],[x-29,246]],'#bd7855');
+      box(x-48,190,96,16,6,'#df9d75');
+      line([[x,189],[x,113]],'#548254',5);
+      oval(x-21,140,26,12,'#57925e',.45);
+      oval(x+19,151,24,11,'#70a870',-.5);
+    }
+    line([[436,119],[436,79]],'#548254',4);
+    oval(422,96,20,9,'#a4ce62',.55);
+    oval(452,83,22,10,'#a4ce62',-.55);
+    line([[289,135],[349,135],[336,122]],navy,5);
+    line([[349,135],[336,148]],navy,5);
+    return;
+  }
+  if (scene === 'photo') {
+    box(0,141,640,141,0,'#a1cae5');
+    fill([[0,145],[120,70],[246,144],[374,56],[553,145]],'#78a794');
+    oval(497,69,23,23,'#ffe3a0');
+    line([[519,264],[418,231],[401,205]],skin,32);
+    box(223,35,196,204,19,navy);
+    box(235,50,172,170,10,'#eaf5fc');
+    box(242,60,158,113,6,'#b4def3');
+    fill([[244,142],[276,106],[309,134],[353,88],[395,140],[395,147],[244,147]],'#78a794');
+    box(244,147,151,20,0,'#91c2df');
+    oval(321,196,16,16,blue);
+    oval(321,196,11,11,'#fff');
+    return;
+  }
   if (scene === 'umbrella') {
     fill([[154,214],[331,121],[352,159],[168,232]],blue);
     fill([[167,216],[339,138],[347,154],[167,230]],'#31598e');
