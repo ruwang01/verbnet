@@ -1,0 +1,615 @@
+'use strict';
+
+const content = JSON.parse(document.querySelector('#word-data').textContent);
+const assets = JSON.parse(document.querySelector('#site-assets').textContent);
+const speechPack = JSON.parse(document.querySelector('#speech-pack').textContent);
+const app = document.querySelector('#app');
+const dialog = document.querySelector('#dialog');
+const notice = document.querySelector('#notice');
+const entries = new Map(content.entries.map(entry => [entry.id, entry]));
+const examples = new Map();
+const patterns = new Map();
+for (const entry of entries.values()) {
+  for (const sense of entry.senses) {
+    examples.set(sense.example.id, {entry, sense, example:sense.example});
+    for (const pattern of sense.patterns) patterns.set(pattern.id, {entry, sense, pattern});
+  }
+}
+
+const FOUR_HOURS = 4 * 60 * 60 * 1000;
+const HUNGER_AFTER = 10 * 60 * 60 * 1000;
+const MAX_ENERGY = 12;
+const STORAGE = 'hsk-verb-partner-demo-v1';
+const COLLEGE_HOME = 'https://gjzw.bnu.edu.cn/';
+const COLLEGE_NAME = '北京师范大学国际中文教育学院';
+const defaults = () => ({energy:6, snacks:0, tick:Date.now(), born:Date.now(), signins:{}, events:[], learned:{}, reviewed:{}, studyDays:{}, favoriteWords:{}, favoriteExamples:{}, pinyin:true, english:true, gamePinyin:false, gameEnglish:false});
+let saved = defaults();
+try { saved = {...saved, ...JSON.parse(localStorage.getItem(STORAGE) || '{}')}; } catch { /* file storage can be unavailable */ }
+let page = {name:'cover'};
+let historyStack = [];
+let lesson;
+let game;
+let checkinOpen = false;
+let audioTimer;
+let activeClip;
+let toastTimer;
+let displayedPetState;
+
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const safe = escapeHTML;
+const pad = number => String(number).padStart(2, '0');
+function dateKey(time = Date.now()) {
+  const date = new Date(time);
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`;
+}
+const todayName = () => new Intl.DateTimeFormat('zh-CN', {month:'long',day:'numeric',weekday:'long'}).format(new Date());
+const timeLabel = time => new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}).format(time);
+
+function persist() {
+  try { localStorage.setItem(STORAGE, JSON.stringify(saved)); } catch { /* continue in this tab */ }
+}
+function recordStudy(time = Date.now()) {
+  const key = dateKey(time);
+  saved.studyDays[key] = Math.max(saved.studyDays[key] ?? 0,time);
+}
+function lastStudyBefore(time) {
+  const recorded = [...Object.values(saved.studyDays), ...Object.values(saved.learned),
+    ...Object.values(saved.reviewed).map(item=>item.last),
+    ...saved.events.filter(event=>/^(学习|复习)「/.test(event.label)).map(event=>event.time)];
+  return recorded.reduce((latest,item)=>item <= time && item > latest ? item : latest,saved.born);
+}
+function energyEvent(delta, label, time = Date.now()) {
+  const before = saved.energy;
+  saved.energy = Math.max(0, Math.min(MAX_ENERGY, before + delta));
+  saved.events.push({time, label, delta:saved.energy - before, energy:saved.energy});
+}
+function settle(time = Date.now()) {
+  const steps = Math.floor((time - saved.tick) / FOUR_HOURS);
+  if (steps <= 0) return false;
+  for (let i = 1, limit = Math.min(steps,saved.energy); i <= limit; i++) {
+    energyEvent(-1, '经过 4 小时', saved.tick + i * FOUR_HOURS);
+  }
+  saved.tick += steps * FOUR_HOURS;
+  persist();
+  return true;
+}
+function toast(message) {
+  clearTimeout(toastTimer);
+  notice.textContent = message;
+  notice.classList.add('active');
+  toastTimer = setTimeout(() => notice.classList.remove('active'), 2400);
+}
+function go(name, options = {}) {
+  historyStack.push(page);
+  page = {name, ...options};
+  render(true);
+}
+function back() {
+  page = historyStack.pop() ?? {name:'home'};
+  render(true);
+}
+function home() {
+  page = {name:'home'};
+  historyStack = [{name:'cover'}];
+  render(true);
+}
+
+function button(text, action, options = {}) {
+  const {className = 'button', id, pressed, disabled, label} = options;
+  return `<button type="button" class="${className}" data-action="${safe(action)}"${id === undefined ? '' : ` data-id="${safe(id)}"`}${pressed === undefined ? '' : ` aria-pressed="${Boolean(pressed)}"`}${disabled ? ' disabled' : ''}${label ? ` aria-label="${safe(label)}"` : ''}>${text}</button>`;
+}
+const outline = (text, action, id) => button(text, action, {className:'button outline', id});
+const primary = (text, action, disabled = false) => button(text, action, {className:'button primary', disabled});
+const speakButton = (text, label = '播放发音') => button('◖))', 'speak', {className:'icon-button', id:text, label});
+const brand = () => button('<span class="mark muduo-mark" aria-hidden="true"><i class="muduo-handle"></i><i class="muduo-body"></i><i class="muduo-rim"></i><i class="muduo-clapper"></i></span><span class="brand-name">verbnet</span>', 'cover', {className:'brand',label:reviewInterface()?'verbnet cover':'verbnet 封面'});
+const pinyinLine = text => saved.pinyin && text ? `<p class="pinyin" lang="zh-Latn">${safe(text)}</p>` : '';
+const englishLine = text => saved.english ? `<p lang="en">${safe(text)}</p>` : '';
+const bilingualLines = text => `${pinyinLine(text.pinyin)}${englishLine(text.en)}`;
+const hintButton = (field, label) => button(`${saved[field] ? 'Hide' : 'Show'} ${label}`,field,{className:'button soft',pressed:saved[field]});
+const hintButtons = () => `<div class="row options study-hints" lang="en" aria-label="Language hints">${hintButton('pinyin','pinyin')}${hintButton('english','English')}</div>`;
+const backButton = () => button('‹ 返回','back',{className:'back'});
+function heading(title, message = '') {
+  return `${backButton()}<div class="screen-title"><h1>${safe(title)}</h1>${message ? `<p>${safe(message)}</p>` : ''}</div>`;
+}
+function studyHeading(title, message = '') {
+  return `${button('‹ Back','back',{className:'back'})}<div class="screen-title"><h1>${safe(title)}</h1>${message ? `<p>${safe(message)}</p>` : ''}</div>`;
+}
+function petStatus(energy = saved.energy, time = Date.now(), activity = lastStudyBefore(time)) {
+  const hungry = time - activity >= HUNGER_AFTER;
+  if (energy === 0) return {pose:'empty', title:'完全没力气', line:'我一点力气也没有了……陪我学一个词，好吗？'};
+  if (energy >= MAX_ENERGY) return {pose:'full', title:hungry ? '精神力满格 · 饿了' : '精神力满格', line:hungry ? '我有力气站起来啦，不过肚子饿了。陪我练一个词吧！' : '谢谢你陪我学习！我现在有力气站起来啦！'};
+  if (hungry) return {pose:'hungry', title:'肚子饿了', line:'我饿啦！我们已经 10 个小时没一起学习了，陪我练一个词吧。'};
+  if (energy >= 8) return {pose:'bright', title:'精神很好', line:'谢谢你一直陪我！我还想和你多学一个词。'};
+  if (energy >= 3) return {pose:'calm', title:'状态不错', line:'你好呀！今天想学哪个动词？我陪你一起。'};
+  return {pose:'sleepy', title:'有点累', line:'我有点累，先趴一会儿。你复习一个词，我就会好一点。'};
+}
+function meter(value) {
+  return `<div class="meter" aria-label="精神力 ${value}，满分 12">${Array.from({length:12},(_,i)=>`<i class="${i<value?'on':''}" aria-hidden="true"></i>`).join('')}<span>${value}/12</span></div>`;
+}
+function puppy(state, interactive = false) {
+  const {pose,title} = state;
+  const portrait = pose === 'full' ? (assets.puppyStanding ?? assets.puppy) : ['sleepy','empty'].includes(pose) ? (assets.puppyRest ?? assets.puppy) : assets.puppy;
+  const sprite = portrait ? `<img class="pup pup-sprite" src="${portrait}" alt="" draggable="false">` : '<span class="pup"><i class="pup-tail"></i><i class="pup-body"></i><i class="pup-paw left"></i><i class="pup-paw right"></i><span class="pup-head"><i class="pup-ear left"></i><i class="pup-ear right"></i><i class="pup-tuft"></i><i class="pup-eye left"></i><i class="pup-eye right"></i><i class="pup-muzzle"></i><i class="pup-nose"></i><i class="pup-mouth"></i></span><i class="pup-collar"></i></span>';
+  const body = `<span class="puppy-spark a" aria-hidden="true">✦</span><span class="puppy-spark b" aria-hidden="true">✧</span>${pose==='hungry'?'<span class="puppy-tummy" aria-hidden="true">咕噜…</span>':''}<span class="puppy-rest" aria-hidden="true">z<span>z</span></span><span class="puppy-shadow"></span>${sprite}`;
+  const label = `虚拟小狗，${title}${interactive?'，点按听小狗说话':''}`;
+  return interactive ? button(body,'pet-pat',{className:`puppy-stage ${pose}`,label}) : `<div class="puppy-stage ${pose}" role="img" aria-label="${label}">${body}</div>`;
+}
+function collegeLink() {
+  const logo = assets.collegeLogo ?? `${COLLEGE_HOME}Content/web/images/logo.png`;
+  return `<a class="college-mark" href="${COLLEGE_HOME}" target="_blank" rel="noopener noreferrer" aria-label="访问${COLLEGE_NAME}官网（新标签页）"><img src="${logo}" alt="${COLLEGE_NAME}" width="360" height="60"></a>`;
+}
+function collegeFooter() {
+  return `<footer class="college-footer"><div class="wrap college-footer-inner">${collegeLink()}<span>© 2026</span></div></footer>`;
+}
+function miniFeature(title, symbol, description, action, variant = '', className = 'feature') {
+  return button(`<span class="glyph ${variant}" aria-hidden="true">${symbol}</span><span><strong>${title}</strong><p>${description}</p></span>`, action, {className});
+}
+function coverView() {
+  const practiceBadges = Object.values(practiceTypes).map(type=>`<span>${type.zh}</span>`).join('');
+  return `<header class="wrap top cover-top">${brand()}<nav class="cover-nav" aria-label="网站介绍"><a href="#cover-modes">学习模式</a><a href="#cover-pet">养宠规则</a></nav>${primary('进入学习','home')}</header>
+    <main class="wrap" id="main" tabindex="-1"><div class="cover-hero"><section class="cover-copy">
+    <p class="section-label">HSK 动词网络</p><h1>从一个动词，<br>学会<em>一句话。</em></h1>
+    <p>verbnet 帮中文学习者把词义、发音和真实用法连起来。从「吃」学到「吃苹果」，再把它用进一句话。</p>
+    <div class="cover-actions">${primary('开始体验','home')}<span class="note">${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
+    <div class="hero-stage">${puppy(petStatus(10,0,0))}<span class="hero-caption">你的学习搭档</span>
+    <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
+    <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡','字','自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
+    <section class="cover-section cover-pet" id="cover-pet"><div class="cover-pet-intro"><span class="treat-biscuit" aria-hidden="true"></span><h2>养宠规则</h2><p>签到、学习和复习都会让小狗更精神。练习赢到的零食可以先存着，想喂时再回学习首页。</p></div><dl class="pet-rules"><div><dt>照顾小狗</dt><dd>每天首次签到、学完一个新词、复习一个词，各加 1 点精神力。同一个词当天重复复习只加一次。</dd></div><div><dt>看精神力</dt><dd>每过 4 小时减 1 点，离线也计时。连续 10 小时没有完成学习、复习或一轮练习，小狗会饿。0 点时完全没力气，12 点时会站起来。点「我的签到」可回看变化。</dd></div><div><dt>拿零食来喂</dt><dd>整轮练习首次作答全对，奖励 1 份零食。点「喂小狗」消耗 1 份零食，精神力加 1 点，满值时仍可喂食。</dd></div></dl></section>
+    <section class="cover-section cover-progress"><div><h2>找回学过的词和句子</h2><p>在「我的学习」查看今日已学、全部已学，以及单词本和句库。学习进度、收藏和小狗状态保存在当前浏览器。</p></div>${outline('进入学习首页','home')}</section></main>
+    ${collegeFooter()}`;
+}
+
+function homeView() {
+  const signed = Boolean(saved.signins[dateKey()]);
+  const available = [...entries.values()].filter(entry => !saved.learned[entry.id]).length;
+  const waiting = dueEntries().length;
+  const state = petStatus();
+  const sign = signed && checkinOpen ? outline('查看签到记录','checkins') : primary(signed ? '看小狗状态' : '签到 · +1 精神力','sign');
+  const pouch = `<div class="treat-pouch"><span class="treat-biscuit" aria-hidden="true"></span><span>零食 ${saved.snacks} 份</span>${saved.snacks ? button('喂小狗','feed',{className:'button feed-button'}) : '<small>全对一轮可获得</small>'}</div>`;
+  return `<div class="home-copy"><h1>今天学个动词吧</h1><p>${todayName()}</p></div><section class="pet-panel">
+    <div class="pet-text"><h2>${state.title}</h2>${checkinOpen ? meter(saved.energy) : ''}<p class="pet-dialogue">${state.line}</p>
+    ${sign}${pouch}</div>
+    ${puppy(state,true)}</section>
+    <div class="mode-grid">${miniFeature('学习','字',available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div>`;
+}
+
+const coreEntries = [...entries.values()].filter(entry => entry.senses.some(sense => sense.patterns.some(pattern => pattern.teaching_layer === '核心候选')));
+const extraEntries = [...entries.values()].filter(entry => !coreEntries.includes(entry));
+function shuffled(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+function dueEntries() {
+  const now = Date.now();
+  return Object.keys(saved.learned).filter(id => entries.has(id) && (!saved.reviewed[id] || saved.reviewed[id].due <= now));
+}
+function beginLesson(mode, supplied = null, preview = false) {
+  let ids = supplied;
+  if (!ids && mode === 'learn') {
+    const unseen = coreEntries.filter(entry => !saved.learned[entry.id]);
+    const extra = extraEntries.filter(entry => !saved.learned[entry.id]);
+    ids = (unseen.length || extra.length ? [...shuffled(unseen),...shuffled(extra)] : shuffled(coreEntries)).slice(0,6).map(entry => entry.id);
+  }
+  if (!ids && mode === 'review') {
+    const due = shuffled(dueEntries());
+    const already = Object.keys(saved.learned).filter(id => entries.has(id) && !due.includes(id));
+    ids = [...due,...shuffled(already)].slice(0,6);
+  }
+  lesson = {mode, ids, index:0, flipped:false, revealed:false, expanded:false, finished:0, earned:0, preview};
+  go('lesson',{lesson});
+}
+function phraseGrade(pattern) {
+  const grades = new Set(pattern.partners.map(hit => hit.source_matches[0]?.main_grade).filter(grade=>grade !== undefined && grade !== 1));
+  return grades.size ? `Includes HSK ${[...grades].join(', ')} vocabulary` : 'Extension';
+}
+function collocationContent(pattern, showLevel = false) {
+  const level = showLevel && pattern.teaching_layer === '拓展' ? `<span class="tag extra">${safe(phraseGrade(pattern))}</span>` : '';
+  return `<span class="collocation-chinese" lang="zh-CN">${safe(pattern.zh)}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${safe(pattern.pinyin)}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${level}`;
+}
+function collocationCard(pattern, showLevel = false) {
+  return button(collocationContent(pattern,showLevel), 'detail', {className:'collocation-card',id:pattern.id});
+}
+function wordNetwork(entry, omit = new Set()) {
+  return entry.senses.map(sense => {
+    const shown = sense.patterns.filter(pattern => !omit.has(pattern.id));
+    if (!shown.length) return '';
+    return `<section class="meaning"><p class="group-head" lang="zh-CN">${safe(sense.meaning_zh)}</p>${englishLine(sense.gloss_en)}<div class="collocation-grid">${shown.map(pattern=>collocationCard(pattern,true)).join('')}</div></section>`;
+  }).join('');
+}
+function favoriteWord(entry) {
+  const active = Boolean(saved.favoriteWords[entry.id]);
+  return button(active ? '★' : '☆','favorite-word',{className:'icon-button star', id:entry.id, pressed:active, label:active ? 'Remove saved word' : 'Save word'});
+}
+function cardSummary(entry, expanded) {
+  const core = coreEntries.includes(entry);
+  const ranked = entry.senses.flatMap(sense => sense.patterns.map(pattern=>({sense,pattern})))
+    .sort((left,right)=>Number(right.pattern.teaching_layer === '核心候选') - Number(left.pattern.teaching_layer === '核心候选'));
+  const preview = ranked.filter(row=>!core || row.pattern.teaching_layer==='核心候选').slice(0,3);
+  const lead = preview[0]?.sense ?? entry.senses[0];
+  const example = lead.example;
+  const list = `<div class="collocation-grid">${preview.map(({pattern})=>collocationCard(pattern)).join('')}</div>`;
+  const omit = new Set(preview.map(({pattern})=>pattern.id));
+  const more = ranked.length>preview.length ? `<div class="card-more">${button(expanded?'Hide additional collocations':'Show more collocations','expand',{className:'button soft',pressed:expanded})}${expanded?wordNetwork(entry,omit):''}</div>` : '';
+  return `${!core ? '<p class="group-head">Extension</p>' : ''}${hintButtons()}<div class="card-meaning"><p class="group-head">Meaning</p>${saved.english ? `<strong lang="en">${safe(lead.gloss_en)}</strong>` : `<strong lang="zh-CN">${safe(lead.meaning_zh)}</strong>`}</div>
+    <p class="group-head">Common collocations</p>${list}
+    <div class="card-example"><p class="group-head">Example sentence</p><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div>${more}`;
+}
+function reviewNetwork(entry) {
+  const branches = entry.senses.map(sense=>{
+    const {example} = sense;
+    const cards = sense.patterns.map(pattern=>`<li class="collocation-card">${collocationContent(pattern,true)}</li>`).join('');
+    return `<section class="review-branch" aria-labelledby="${safe(sense.id)}-review"><h3 id="${safe(sense.id)}-review" lang="zh-CN">${safe(sense.meaning_zh)}</h3>${englishLine(sense.gloss_en)}
+      <div class="review-branch-grid"><div><p class="group-head">Collocations</p><ul class="collocation-grid">${cards}</ul></div><div class="review-example"><p class="group-head">Example sentence</p><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div></div></section>`;
+  }).join('');
+  return `<div class="review-network"><div class="review-hub"><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}</div>${hintButtons()}<div class="review-branches" aria-label="All collocations and examples">${branches}</div></div>`;
+}
+function lessonView() {
+  const review = lesson.mode === 'review';
+  if (!lesson.ids.length) return `<div lang="en">${studyHeading('Review','Learn a word first to review its collocations.')}<section class="sheet"><h2>Try your first review card</h2><p>Think of a collocation before you flip the card.</p><div class="row actions">${primary('Learn a word','start-learn')}${outline('Preview review','preview-review')}</div></section></div>`;
+  if (lesson.index >= lesson.ids.length) return `<div lang="en">${studyHeading(review ? 'Review complete' : 'Learning complete')}<section class="sheet"><h2>${lesson.preview?'Preview complete':`${lesson.finished} ${lesson.finished === 1 ? 'word' : 'words'} completed`}</h2><p>${lesson.preview?'Learn a new word to start tracking your progress.':`Puppy energy +${lesson.earned}.`}</p><div class="row actions">${primary('Learning home','home')}${outline('Start another round',review?'start-review':'start-learn')}</div></section></div>`;
+  const entry = entries.get(lesson.ids[lesson.index]);
+  const remaining = lesson.index + 1;
+  const title = review ? 'Review cards' : 'Flashcards';
+  const face = (side, body, label) => {
+    const active = lesson.flipped === (side === 'back');
+    const hint = side === 'front' && !review ? '<span class="flip-hint" aria-hidden="true">↻ Tap to flip</span>' : '';
+    return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}<div class="flash-copy">${body}</div></section>`;
+  };
+  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : 'HSK Level 1'}</span><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
+  const reverse = review ? reviewNetwork(entry) : `<span class="card-face-label"><span lang="zh-CN">${safe(entry.display_word)}</span> · Usage</span>${cardSummary(entry,lesson.expanded)}`;
+  return `<div lang="en">${studyHeading(title,`${lesson.preview?'Preview · ':''}HSK Level 1 · ${remaining}/${lesson.ids.length}`)}<div class="bar" aria-hidden="true"><i style="width:${remaining/lesson.ids.length*100}%"></i></div>
+    <div class="flashcard${review?' review-flashcard':''}"><div class="flash-stage${lesson.flipped?' turned':''}">${face('front',front,'Flip to the back')}${face('back',reverse,'Flip to the front')}</div></div>
+    <div class="row actions lesson-actions">${review ? `${primary('Remembered · Next','complete',!lesson.revealed)}${button('Practice again','again',{className:'button outline',disabled:!lesson.revealed})}` : primary('Done · Next word','complete',!lesson.revealed)}</div></div>`;
+}
+
+function flipCard() {
+  lesson.flipped = !lesson.flipped;
+  lesson.revealed ||= lesson.flipped;
+  const stage = app.querySelector('.flash-stage');
+  stage.classList.toggle('turned',lesson.flipped);
+  for (const side of ['front','back']) {
+    const face = stage.querySelector(`.face-${side}`);
+    const visible = lesson.flipped === (side === 'back');
+    face.inert = !visible;
+    if (visible) face.removeAttribute('aria-hidden');
+    else face.setAttribute('aria-hidden','true');
+  }
+  stage.querySelector(`.face-${lesson.flipped?'back':'front'} .flip-zone`).focus({preventScroll:true});
+  if (lesson.revealed) app.querySelectorAll('.lesson-actions button').forEach(control=>{ control.disabled=false; });
+}
+
+function exampleCard(sense, mode = 'Example sentence') {
+  const example = sense.example;
+  const active = Boolean(saved.favoriteExamples[example.id]);
+  return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>${mode}</h2>${button(active ? '★ Saved' : '☆ Save sentence','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div><div class="row"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</section>`;
+}
+function detailView() {
+  const {sense,pattern} = patterns.get(page.id);
+  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern)) : 'HSK Level 1'}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(sense,pattern.example_id ? 'Example sentence' : 'Related example sentence')}</div>`;
+}
+function wordView() {
+  const entry = entries.get(page.id);
+  return `<div lang="en">${studyHeading('Word network')}<section class="sheet word-card"><section>${favoriteWord(entry)}<h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}${speakButton(entry.display_word,'Play pronunciation')}<div class="row center">${hintButtons()}</div></section></section><section class="sheet">${wordNetwork(entry)}</section>${entry.senses.map(sense=>exampleCard(sense)).join('')}</div>`;
+}
+
+function finishWord(remembered) {
+  if (!lesson.revealed) return;
+  const id = lesson.ids[lesson.index];
+  const entry = entries.get(id);
+  const now = Date.now();
+  if (!lesson.preview) {
+    settle(now);
+    recordStudy(now);
+    let rewarded = false;
+    if (lesson.mode === 'learn' && !saved.learned[id]) {
+      saved.learned[id] = now;
+      rewarded = true;
+    } else if (lesson.mode === 'review') {
+      const old = saved.reviewed[id];
+      saved.reviewed[id] = {last:now, due:now + (remembered ? 24 : 0.5)*60*60*1000, days:[...new Set([...(old?.days || []),dateKey(now)])]};
+      rewarded = !old?.days?.includes(dateKey(now));
+    }
+    if (rewarded) {
+      const before = saved.energy;
+      energyEvent(1, `${lesson.mode === 'learn' ? '学习' : '复习'}「${entry.display_word}」`, now);
+      lesson.earned += saved.energy - before;
+      toast(saved.energy === before ? 'Progress saved · Puppy is at full energy' : 'Puppy energy +1');
+    }
+    persist();
+  }
+  lesson.index++;
+  lesson.finished++;
+  lesson.flipped = false;
+  lesson.revealed = false;
+  lesson.expanded = false;
+  render(true);
+}
+
+const historyLists = {
+  today:['今日已学','今天学到的新动词'], all:['全部已学','你学过的全部动词'],
+  favorites:['单词本','你收藏的动词'], sentences:['句库','你收藏的句子'],
+};
+const learnedToday = () => Object.keys(saved.learned).filter(id=>dateKey(saved.learned[id]) === dateKey());
+const reviewedToday = () => Object.values(saved.reviewed).filter(record=>record.days?.includes(dateKey())).length;
+function listRow(name, count, id) {
+  return button(`<strong>${name}</strong><span class="quiet">${count} ›</span>`,'record',{className:'list-row',id});
+}
+function recordsView() {
+  return `${heading('我的学习')}<section class="sheet stack" aria-label="学习记录">${listRow('今日已学',`${learnedToday().length} 词`,'today')}${listRow('全部已学',`${Object.keys(saved.learned).length} 词`,'all')}</section><section class="sheet stack" aria-label="我的收藏">${listRow('单词本',`${Object.keys(saved.favoriteWords).length} 词`,'favorites')}${listRow('句库',`${Object.keys(saved.favoriteExamples).length} 句`,'sentences')}</section>`;
+}
+function libraryView() {
+  const group = (label, words) => `<section class="sheet"><h2>${label}</h2><div class="word-index">${words.map(entry=>button(safe(entry.display_word),'word',{className:'button soft',id:entry.id})).join('')}</div></section>`;
+  return `${heading('一级动词词网',`${entries.size} 个词条 · 点一个动词展开已收录的用法`)}${group('一级学习内容',coreEntries)}${group('拓展词条',extraEntries)}`;
+}
+function recordView() {
+  const type = page.id;
+  const [title,intro] = historyLists[type];
+  if (type === 'sentences') {
+    const ids = Object.keys(saved.favoriteExamples).filter(id=>examples.has(id));
+    return `${heading(title,intro)}${ids.length ? `${hintButtons()}${ids.map(id=>exampleCard(examples.get(id).sense)).join('')}` : '<section class="sheet"><h2>这里还没有句子</h2><p>打开搭配详情，点击「Save sentence」。</p></section>'}`;
+  }
+  const ids = (type === 'today' ? learnedToday() : Object.keys(type === 'all' ? saved.learned : saved.favoriteWords)).filter(id=>entries.has(id));
+  ids.reverse();
+  return `${heading(title,type === 'today' ? `${ids.length} 个新词 · 已复习 ${reviewedToday()} 词` : intro)}
+    ${type === 'favorites' && ids.length ? button('复习这些收藏词','review-favorites',{className:'button primary'}) : ''}
+    <section class="sheet stack">${ids.length ? ids.map(id => {
+      const entry = entries.get(id);
+      return button(`<strong>${safe(entry.display_word)}</strong><span class="quiet">${saved.pinyin ? `${safe(entry.source.pinyin)} ` : ''}›</span>`,'word',{id,className:'list-row'});
+    }).join('') : '<p>这里还没有词。学完一张词卡，或点星号收藏一个词。</p>'}</section>`;
+}
+
+function calendarView() {
+  const today = dateKey();
+  const {year, month, selected} = page;
+  const first = new Date(year,month,1);
+  const offset = (first.getDay()+6)%7;
+  const days = new Date(year,month+1,0).getDate();
+  const whichDay = new Date(`${selected}T00:00:00`);
+  const end = new Date(whichDay.getFullYear(),whichDay.getMonth(),whichDay.getDate()+1).getTime();
+  const events = saved.events.filter(event=>event.time>=whichDay.getTime() && event.time<end);
+  const prior = saved.events.findLast(event=>event.time<whichDay.getTime());
+  const start = prior?.energy ?? 6;
+  const latest = events.at(-1)?.energy ?? start;
+  const hasRecord = end > saved.born && selected <= today;
+  const state = petStatus(latest,Math.min(end-1,Date.now()));
+  return `${heading('我的签到','回看签到日历和小狗的精神力。')}
+    <section class="sheet"><div class="row spread">${button('‹','month-prev',{className:'icon-button',label:'上个月'})}<h2>${year} 年 ${month+1} 月</h2>${button('›','month-next',{className:'icon-button',label:'下个月'})}</div><div class="calendar">${'一二三四五六日'.split('').map(day=>`<span class="weekday">${day}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:days},(_,index)=>{
+      const key = `${year}-${pad(month+1)}-${pad(index+1)}`;
+      return `<button type="button" class="day" data-action="pick-day" data-id="${key}" data-signed="${Boolean(saved.signins[key])}" aria-pressed="${selected === key}" aria-label="${key}${saved.signins[key]?'，已签到':''}">${index+1}</button>`;
+    }).join('')}</div></section>
+    <section class="sheet"><div class="row spread"><h2>${selected === today ? '今天的小狗状态' : `${selected} 的小狗状态`}</h2><span class="tag">${saved.signins[selected] ? '已签到' : '未签到'}</span></div>
+    ${hasRecord ? `<p>${state.title} · 精神力 ${latest}/12</p><canvas class="chart" aria-label="精神力从 ${start} 点变化到 ${latest} 点" role="img"></canvas>${events.length ? events.map(event=>`<div class="event"><span>${timeLabel(event.time)} · ${safe(event.label)}</span><strong>${event.delta>0?'+':''}${event.delta} · ${event.energy}/12</strong></div>`).join('') : '<p class="quiet">当天还没有精神力变化记录。</p>'}` : '<p>这一天还没有记录。</p>'}</section>`;
+}
+function drawEnergy() {
+  const canvas = app.querySelector('.chart');
+  if (!canvas) return;
+  const {width,height} = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const ctx = canvas.getContext('2d');
+  if (!ctx || width < 40) return;
+  ctx.scale(ratio,ratio);
+  const start = new Date(`${page.selected}T00:00:00`).getTime();
+  const next = new Date(`${page.selected}T00:00:00`);
+  next.setDate(next.getDate()+1);
+  const end = next.getTime();
+  const firstPoint = saved.events.findLast(event=>event.time<start)?.energy ?? 6;
+  const slices = saved.events.filter(event=>event.time>=start && event.time<end);
+  const x = value => 29 + (width-47)*(value-start)/(end-start);
+  const y = energy => 11 + (height-40)*(12-energy)/12;
+  ctx.font = '12px sans-serif';
+  ctx.fillStyle = '#526b8c';
+  ctx.strokeStyle = '#d7e2f4';
+  for (const tick of [0,6,12]) {
+    ctx.beginPath(); ctx.moveTo(29,y(tick)); ctx.lineTo(width-18,y(tick)); ctx.stroke(); ctx.fillText(String(tick),4,y(tick)+4);
+  }
+  for (const [time,label] of [[start,'00:00'],[(start+end)/2,'12:00'],[end,'24:00']]) ctx.fillText(label,Math.min(width-34,x(time)-10),height-7);
+  ctx.beginPath(); ctx.strokeStyle='#2366bc'; ctx.lineWidth=3;
+  let energy = firstPoint;
+  ctx.moveTo(x(start),y(energy));
+  for (const event of slices) {
+    ctx.lineTo(x(event.time),y(energy));
+    energy=event.energy;
+    ctx.lineTo(x(event.time),y(energy));
+  }
+  ctx.lineTo(x(Math.min(end,Date.now())),y(energy)); ctx.stroke();
+}
+
+function openDialog(type) {
+  const english = reviewInterface();
+  const levels = english ? ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 6','Levels 7–9'] : ['一级','二级','三级','四级','五级','六级','七至九级'];
+  dialog.lang = english ? 'en' : 'zh-CN';
+  dialog.innerHTML = type === 'level'
+    ? `<h2 id="dialog-title">${english?'Choose an HSK level':'选择 HSK 等级'}</h2><div class="level-options">${levels.map((label,i)=>button(`${label} · ${english ? (i?'Coming later':'Available') : (i?'待完善':'体验中')}`,'level-one',{className:'button outline',disabled: Boolean(i)})).join('')}</div><div class="row actions">${outline(english?'Browse the Level 1 network':'查看一级词网','library')}${button(english?'Close':'关闭','close-dialog',{className:'muted-button'})}</div>`
+    : `<h2 id="dialog-title">${english?'Invite friends':'邀请朋友一起玩'}</h2><p>${english?'Friend invitations are coming later.':'好友功能筹备中。'}</p>${primary(english?'Got it':'知道了','close-dialog')}`;
+  dialog.showModal();
+}
+
+function reviewInterface() {
+  return page.name === 'lesson' && page.lesson?.mode === 'review';
+}
+
+function render(focusMain = false) {
+  settle();
+  displayedPetState=petStatus().line;
+  if (page.lesson) lesson=page.lesson;
+  if (page.game) game=page.game;
+  if (page.name === 'cover') app.innerHTML = coverView();
+  else {
+    const english = reviewInterface();
+    const chromeLang = english ? ' lang="en"' : '';
+    const views = {home:homeView,lesson:lessonView,detail:detailView,word:wordView,practice:practiceMenu,game:gameView,records:recordsView,record:recordView,checkins:calendarView,library:libraryView};
+    const nav = (label,sign,action,isCurrent)=>`<button type="button" class="nav-button" data-action="${action}"${isCurrent?' aria-current="page"':''}><b aria-hidden="true">${sign}</b>${label}</button>`;
+    app.innerHTML = `<header class="shell app-head"${chromeLang}>${button(english?'HSK Level 1 ⌄':'HSK 一级 ⌄','level',{className:'level',label:english?'Choose an HSK level':'选择 HSK 等级'})}<div class="app-head-links">${page.name==='home'?'':button(english?'Learning home':'学习首页','home',{className:'app-home-link',label:english?'Return to learning home':'返回学习首页'})}${brand()}</div></header>
+      <main class="shell workspace" id="main" tabindex="-1">${views[page.name]()}${page.name === 'home' ? `<footer class="app-credit">${collegeLink()}<span>© 2026</span></footer>` : ''}</main><nav class="bottom"${chromeLang} aria-label="${english?'Personal tools':'个人功能'}"><div class="bottom-inner">${nav(english?'Invite friends':'邀请朋友','♧','invite',false)}${nav(english?'My learning':'我的学习','▤','records',['records','record'].includes(page.name))}${nav(english?'Check-ins':'我的签到','◷','checkins',page.name==='checkins')}</div></nav>`;
+    if (page.name === 'checkins') drawEnergy();
+    if (page.name === 'game') drawPracticePicture();
+  }
+  if (focusMain) {
+    window.scrollTo(0,0);
+    app.querySelector('#main').focus({preventScroll:true});
+  }
+}
+
+const studyInterface = () => ['lesson','detail','word'].includes(page.name)
+  || (page.name === 'record' && page.id === 'sentences');
+function handleSpeech(text) {
+  if (activeClip) {
+    activeClip.pause();
+    activeClip = null;
+  }
+  const encoded = speechPack[text];
+  if (encoded && typeof Audio === 'function') {
+    clearTimeout(audioTimer);
+    window.speechSynthesis?.cancel();
+    const player = new Audio(encoded);
+    activeClip = player;
+    player.play().catch(()=>{
+      if (activeClip !== player) return;
+      activeClip = null;
+      speakWithBrowser(text);
+    });
+    return;
+  }
+  speakWithBrowser(text);
+}
+function speakWithBrowser(text) {
+  const englishInterface = page.name === 'game' || studyInterface();
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    toast(englishInterface?'Speech is unavailable in this browser.':'当前浏览器没有语音功能。');
+    return;
+  }
+  const engine = window.speechSynthesis;
+  clearTimeout(audioTimer);
+  engine.cancel();
+  const item = new SpeechSynthesisUtterance(text);
+  item.lang = 'zh-CN';
+  const voices = engine.getVoices();
+  const voice = voices.find(v=>/^zh[-_]CN$/i.test(v.lang)) || voices.find(v=>/^zh[-_](Hans|CN)/i.test(v.lang));
+  if (voice) item.voice = voice;
+  item.rate = 0.83;
+  item.onstart = () => clearTimeout(audioTimer);
+  item.onerror = (event) => {
+    if (['canceled','interrupted'].includes(event.error)) return;
+    clearTimeout(audioTimer);
+    toast(englishInterface?'Audio could not play. Check your Mandarin voice settings.':'语音播放失败，请检查浏览器普通话语音。');
+  };
+  audioTimer = setTimeout(()=>toast(englishInterface?'Audio has not started. Check your Mandarin voice settings.':'语音暂未播放，请检查浏览器普通话语音。'),2400);
+  engine.speak(item);
+}
+function toggleSaved(collection,id) {
+  const adding = !saved[collection][id];
+  if (adding) saved[collection][id] = Date.now();
+  else delete saved[collection][id];
+  persist(); render(); toast(studyInterface() ? (adding?'Saved':'Removed from saved items') : (adding?'已收藏':'已取消收藏'));
+}
+
+const actions = {
+  ...practiceActions,
+  home,
+  cover: () => { page={name:'cover'}; historyStack=[]; render(true); },
+  back,
+  level: () => openDialog('level'),
+  invite: () => openDialog('invite'),
+  'close-dialog': () => dialog.close(),
+  'level-one': () => { dialog.close(); toast(reviewInterface()?'Using HSK Level 1':'当前使用 HSK 一级'); },
+  'pet-pat': () => {
+    const pet = app.querySelector('.puppy-stage');
+    pet.classList.remove('patted');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>pet.classList.add('patted')));
+    handleSpeech(petStatus().line);
+  },
+  'go-feed': () => { checkinOpen=true; home(); },
+  feed: () => {
+    if (saved.snacks < 1) return;
+    settle();
+    saved.snacks--;
+    const before=saved.energy;
+    energyEvent(1,'喂小狗零食');
+    persist();
+    checkinOpen=true;
+    render();
+    app.querySelector('.puppy-stage')?.classList.add('fed');
+    toast(saved.energy>before?'谢谢你的零食！ · 精神力 +1':'谢谢你的零食！ · 精神力已满');
+  },
+  library: () => { dialog.close(); go('library'); },
+  sign: () => {
+    settle();
+    const key = dateKey();
+    if (!saved.signins[key]) {
+      saved.signins[key] = Date.now();
+      const before = saved.energy;
+      energyEvent(1,'签到'); persist();
+      toast(saved.energy === before?'签到成功 · 精神力已满':'签到成功 · 小狗精神力 +1');
+    }
+    checkinOpen = true; render();
+  },
+  'start-learn': () => beginLesson('learn'),
+  'start-review': () => beginLesson('review'),
+  'preview-review': () => beginLesson('review',['hsk-21'],true),
+  'cover-learn': () => { home(); beginLesson('learn'); },
+  'cover-review': () => { home(); beginLesson('review'); },
+  'cover-game': () => { home(); actions['practice-menu'](); },
+  flip: flipCard,
+  expand: () => { lesson.expanded=!lesson.expanded; render(); },
+  complete: () => finishWord(true),
+  again: () => finishWord(false),
+  pinyin: () => { saved.pinyin=!saved.pinyin; persist(); render(); },
+  english: () => { saved.english=!saved.english; persist(); render(); },
+  speak: handleSpeech,
+  detail: id => go('detail',{id}),
+  word: id => go('word',{id}),
+  records: () => { if (page.name !== 'records') go('records'); },
+  record: id => go('record',{id}),
+  'favorite-word': id => toggleSaved('favoriteWords',id),
+  'favorite-example': id => toggleSaved('favoriteExamples',id),
+  'review-favorites': () => beginLesson('review',shuffled(Object.keys(saved.favoriteWords).filter(id=>entries.has(id))).slice(0,6)),
+  checkins: () => {
+    if (page.name === 'checkins') return;
+    const current = new Date();
+    go('checkins',{year:current.getFullYear(),month:current.getMonth(),selected:dateKey()});
+  },
+  'month-prev': () => moveMonth(-1),
+  'month-next': () => moveMonth(1),
+  'pick-day': id => { page.selected=id; render(); },
+};
+
+function moveMonth(amount) {
+  const date = new Date(page.year,page.month+amount,1);
+  page.year=date.getFullYear(); page.month=date.getMonth(); page.selected=dateKey(date);
+  render();
+}
+
+document.addEventListener('click',event=>{
+  const control = event.target.closest('button[data-action]');
+  if (!control) {
+    if (event.target.closest('.flash-face:not([inert])')) flipCard();
+    return;
+  }
+  if (control.disabled) return;
+  const {action,id} = control.dataset;
+  const originalPage = page;
+  const insideDialog = dialog.contains(control);
+  actions[action]?.(id);
+  if (!insideDialog && !dialog.open && originalPage === page && !control.isConnected) {
+    const controls = [...app.querySelectorAll('button[data-action]:enabled')].filter(button=>!button.closest('[inert]'));
+    const replacement = controls.find(button=>button.dataset.action===action && button.dataset.id===id);
+    const next = action==='game-check' ? controls.find(button=>button.dataset.action==='game-next') : action==='pair-pick' ? controls.find(button=>button.dataset.action==='pair-pick') : action==='flip' ? controls.find(button=>button.dataset.action==='complete') : null;
+    (replacement ?? next)?.focus({preventScroll:true});
+  }
+});
+window.addEventListener('resize',()=>{ if (page.name==='checkins') drawEnergy(); });
+function refreshPetClock() {
+  const changedEnergy=settle();
+  if (['home','checkins'].includes(page.name) && (changedEnergy || petStatus().line !== displayedPetState)) render();
+}
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refreshPetClock(); });
+setInterval(refreshPetClock,60000);
+persist();
+render();
+bindPracticeSorting();

@@ -1,0 +1,101 @@
+name: Publish verbnet
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: verbnet-pages
+  cancel-in-progress: true
+
+jobs:
+  build-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+      - uses: actions/cache/restore@v4
+        id: audio
+        with:
+          path: .build/audio
+          key: chattts-0.2.5-aac-${{ hashFiles('demo/speech-pack.py', 'demo/app.js', 'demo/practice-content.js', 'outputs/HSK一级动词语义网络.json') }}
+      - name: Build the static HTML
+        env:
+          HAS_AUDIO: ${{ steps.audio.outputs.cache-hit }}
+        run: |
+          if [ "$HAS_AUDIO" = "true" ]; then
+            python demo/build.py --audio-pack .build/audio --require-complete-audio --output site/index.html
+          else
+            python demo/build.py --output site/index.html
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+    outputs:
+      audio-cached: ${{ steps.audio.outputs.cache-hit }}
+
+  deploy-page:
+    needs: build-page
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
+
+  build-chattts:
+    needs: [build-page, deploy-page]
+    if: needs.build-page.outputs.audio-cached != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: .build/model
+          key: chattts-2noise-model-v1
+      - name: Install the ChatTTS build dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.7.1' 'torchaudio==2.7.1'
+          python -m pip install -r demo/chattts-requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Synthesize the teaching audio and build a complete offline page
+        env:
+          HF_HUB_DISABLE_XET: '1'
+        run: |
+          python -u demo/speech-pack.py --output .build/audio --model-cache .build/model
+          python demo/build.py --audio-pack .build/audio --require-complete-audio --output site/index.html
+      - uses: actions/cache/save@v4
+        with:
+          path: .build/audio
+          key: chattts-0.2.5-aac-${{ hashFiles('demo/speech-pack.py', 'demo/app.js', 'demo/practice-content.js', 'outputs/HSK一级动词语义网络.json') }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: pages-with-chattts
+          path: site
+
+  deploy-chattts:
+    needs: build-chattts
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-with-chattts

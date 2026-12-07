@@ -1,0 +1,5 @@
+/work/
+/.build/
+/site/
+__pycache__/
+/outputs/*.html
