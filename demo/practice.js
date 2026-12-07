@@ -1,7 +1,17 @@
 'use strict';
 
+const practiceData = () => activeLevel === 2
+  ? levelTwoPractice
+  : {questions:practiceQuestions, glosses:practiceGlosses, pairBank, animalQuestions};
 const hasSpeech = () => ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window)
-  || (typeof Audio === 'function' && practiceQuestions.hear.every(question=>speechPack[question.audio]));
+  || (typeof Audio === 'function' && practiceData().questions.hear.every(question => speechPack[question.audio]));
+
+function practiceGloss(word) {
+  const gloss = practiceData().glosses[word];
+  if (gloss) return gloss;
+  const pattern = levelTwoPatterns.get(word);
+  return [pattern.pinyin, pattern.en];
+}
 
 function practiceHeading(title, sub = '') {
   return `${button('‹ Back','back',{className:'back'})}<div class="screen-title"><h1>${safe(title)}</h1>${sub?`<p>${safe(sub)}</p>`:''}</div>`;
@@ -14,7 +24,7 @@ function practiceMenu() {
     const body = `<span class="practice-icon ${type.tone}" aria-hidden="true">${type.icon}</span><span class="practice-mode-copy"><strong>${type.title}</strong><span lang="zh-CN">${type.zh}</span><small>${type.description}</small></span><span class="practice-mode-count">${available ? count : 'Audio unavailable'}</span>`;
     return button(body,'start-practice',{className:'practice-mode',id:key,disabled:!available});
   }).join('');
-  return `<div lang="en">${practiceHeading('Choose a practice mode','HSK Level 1 · Get every answer right to earn a puppy treat.')}<div class="practice-modes">${cards}</div></div>`;
+  return `<div lang="en">${practiceHeading('Choose a practice mode',`${levelTitle()} · Get every answer right to earn a puppy treat.`)}<div class="practice-modes">${cards}</div></div>`;
 }
 
 function scramble(question) {
@@ -25,14 +35,15 @@ function scramble(question) {
 
 function beginPractice(type) {
   if (!practiceTypes[type] || (type==='hear' && !hasSpeech())) return;
+  const bank = practiceData();
   if (type === 'animals') {
-    game = {type, board:makeAnimalBoard(), phase:'board', index:0, questions:shuffled(animalQuestions), selected:null, wrongCount:0, done:false, awarded:false};
+    game = {type, board:makeAnimalBoard(), phase:'board', index:0, questions:shuffled(bank.animalQuestions), selected:null, wrongCount:0, done:false, awarded:false};
   } else if (type === 'pairs') {
-    const words = shuffled(pairBank).slice(0,6);
+    const words = shuffled(bank.pairBank).slice(0,6);
     const tiles = words.flatMap(word=>[{id:`zh-${word}`,side:'zh',word},{id:`en-${word}`,side:'en',word}]);
     game = {type, tiles:shuffled(tiles), cleared:[], selected:[], mismatch:[], attempts:0, done:false, awarded:false};
   } else {
-    const questions = shuffled(practiceQuestions[type]).map(q=>({...q,choices:shuffled(q.choices)}));
+    const questions = shuffled(bank.questions[type]).map(q=>({...q,choices:shuffled(q.choices)}));
     game = {type, questions,index:0, selected:[], checked:false, score:0, wrong:[], done:false, awarded:false};
     if (type === 'order') game.tiles = scramble(questions[0]);
   }
@@ -40,7 +51,7 @@ function beginPractice(type) {
 }
 
 function practiceOption(word) {
-  const [pinyin,english] = practiceGlosses[word];
+  const [pinyin,english] = practiceGloss(word);
   return `<strong lang="zh-CN">${safe(word)}</strong>${saved.gamePinyin ? `<small lang="zh-Latn">${safe(pinyin)}</small>` : ''}${saved.gameEnglish ? `<small lang="en">${safe(english)}</small>` : ''}`;
 }
 
@@ -75,7 +86,7 @@ function pairBoard() {
     const cleared = game.cleared.includes(tile.word);
     const selected = game.selected.includes(tile.id);
     const mismatch = game.mismatch.includes(tile.id);
-    const inner = tile.side === 'zh' ? practiceOption(tile.word) : `<strong lang="en">${safe(practiceGlosses[tile.word][1])}</strong>`;
+    const inner = tile.side === 'zh' ? practiceOption(tile.word) : `<strong lang="en">${safe(practiceGloss(tile.word)[1])}</strong>`;
     return button(inner,'pair-pick',{id:tile.id,className:`pair-tile ${tile.side}${cleared?' cleared':''}${mismatch?' mismatch':''}`,pressed:selected,disabled:cleared || Boolean(game.mismatch.length)});
   }).join('');
   return `<section class="sheet game pair-game"><div class="row spread"><h2>Match and clear the cards</h2><span class="tag">${game.cleared.length} / ${game.tiles.length/2} pairs</span></div><p>Tap a Chinese phrase and its English meaning.</p>${practiceHints()}<div class="pair-grid">${tiles}</div><p class="quiet pair-status" role="status">${game.mismatch.length?'Those cards do not match.':game.selected.length?'Choose its match.':game.cleared.length?'Pair cleared. Find another.':'Choose a card to start.'}</p></section>`;
@@ -107,7 +118,7 @@ function practiceQuestionView() {
 function gameView() {
   if (game.done) return practiceResults();
   const {title} = practiceTypes[game.type];
-  const subtitle = game.type === 'pairs' || game.type === 'animals' ? 'HSK Level 1' : `HSK Level 1 · Question ${game.index+1} of ${game.questions.length}`;
+  const subtitle = game.type === 'pairs' || game.type === 'animals' ? levelTitle() : `${levelTitle()} · Question ${game.index+1} of ${game.questions.length}`;
   const board = game.type==='pairs' ? pairBoard() : game.type==='animals' ? animalBoardView() : practiceQuestionView();
   return `<div lang="en">${practiceHeading(title,subtitle)}${board}</div>`;
 }
@@ -417,6 +428,56 @@ function drawPracticePicture() {
   gradient.addColorStop(0,night?'#dce3fc':'#edf7ff'); gradient.addColorStop(1,night?'#c7d8f8':'#d8e8fe');
   box(0,0,640,282,0,gradient);
   oval(320,248,212,15,'#a2b8db55');
+  if (scene === 'umbrella') {
+    fill([[154,214],[331,121],[352,159],[168,232]],blue);
+    fill([[167,216],[339,138],[347,154],[167,230]],'#31598e');
+    line([[168,222],[397,121],[431,106],[446,86],[434,73],[418,78]],navy,10);
+    line([[292,160],[322,181]],'#9ab9ed',6);
+    line([[528,84],[468,92],[441,91]],skin,24);
+    oval(433,93,17,13,skin,-.35);
+    return;
+  }
+  if (scene === 'window') {
+    box(168,35,284,192,10,navy);
+    box(179,46,262,169,4,'#b6d8f9');
+    oval(375,88,22,22,'#ffe2a1');
+    fill([[185,180],[250,126],[301,160],[335,141],[434,185],[434,208],[185,208]],'#85b99c');
+    line([[309,47],[309,215]],navy,9);
+    fill([[181,47],[267,70],[267,187],[181,215]],'#e7f3ff');
+    line([[181,47],[267,70],[267,187],[181,215],[181,47]],navy,7);
+    line([[260,125],[277,125]],'#48658d',5);
+    line([[136,218],[200,177],[261,133]],skin,22);
+    oval(263,132,14,11,skin,-.5);
+    return;
+  }
+  if (scene === 'like') {
+    box(231,25,171,223,20,navy);
+    box(241,37,151,197,12,'#fff');
+    box(250,51,133,84,6,'#bfdeef');
+    fill([[251,119],[286,87],[319,113],[347,90],[382,116],[382,134],[251,134]],'#81b6a6');
+    fill([[308,77],[308,106],[332,92]],'#fff');
+    line([[255,151],[340,151]],'#bacce0',4);
+    line([[255,164],[318,164]],'#bacce0',4);
+    oval(348,198,20,20,blue);
+    fill([[337,205],[337,194],[342,194],[349,185],[352,185],[354,189],[352,195],[361,195],[358,206]],'#fff');
+    line([[472,240],[423,205],[369,200]],skin,20);
+    oval(364,199,10,9,skin);
+    return;
+  }
+  if (scene === 'soccer') {
+    box(0,192,640,90,0,'#b0d7ac');
+    line([[431,204],[431,75],[550,75],[550,204]],'#f6faff',10);
+    for (const x of [451,471,491,511,531]) line([[x,82],[x,205]],'#dfeee2',2);
+    for (const y of [103,127,151,175,199]) line([[437,y],[543,y]],'#dfeee2',2);
+    line([[209,41],[254,114],[233,164]],blue,35);
+    line([[231,169],[273,176]],navy,26);
+    oval(319,169,29,29,'#fff');
+    fill([[310,153],[327,152],[335,165],[325,177],[308,173]],navy);
+    for (const [x,y] of [[297,156],[337,154],[321,191]]) oval(x,y,5,4,navy);
+    line([[354,157],[375,151]],'#fff',3);
+    line([[357,174],[386,170]],'#fff',3);
+    return;
+  }
   if (night) {
     oval(477,64,27,27,'#ffe8a6'); oval(488,54,22,22,'#ccd9f9');
     for (const [x,y] of [[425,63],[509,89],[529,47]]) { line([[x-4,y],[x+4,y]],'#f6f7ff',2); line([[x,y-4],[x,y+4]],'#f6f7ff',2); }

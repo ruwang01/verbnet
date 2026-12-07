@@ -31,7 +31,7 @@ jobs:
           # Change both key prefixes when the voice, speed, model or encoding changes.
           # A partial restore reuses existing text clips and synthesizes the missing ones.
           restore-keys: kokoro-mandarin-aac-
-          key: kokoro-mandarin-aac-${{ hashFiles('demo/speech-pack.py', 'demo/speech-requirements.txt', 'demo/app.js', 'demo/practice-content.js', 'outputs/HSK一级动词语义网络.json') }}
+          key: kokoro-mandarin-aac-${{ hashFiles('demo/speech-pack.py', 'demo/speech-requirements.txt', 'demo/app.js', 'demo/site_data.py', 'demo/practice-*.js', 'outputs/HSK*动词语义网络.json') }}
       - uses: actions/cache@v4
         if: steps.audio.outputs.cache-hit != 'true'
         id: model

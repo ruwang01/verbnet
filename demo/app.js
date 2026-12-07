@@ -7,13 +7,17 @@ const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const notice = document.querySelector('#notice');
 const entries = new Map(content.entries.map(entry => [entry.id, entry]));
+const availableLevels = new Set(content.entries.map(entry => entry.source.main_grade));
+const levelNames = ['一级','二级','三级','四级','五级','六级','七至九级'];
 const examples = new Map();
 const patterns = new Map();
+const levelTwoPatterns = new Map();
 for (const entry of entries.values()) {
   for (const sense of entry.senses) {
     examples.set(sense.example.id, sense.example);
     for (const pattern of sense.patterns) {
-      patterns.set(pattern.id, pattern);
+      patterns.set(pattern.id, {pattern, level:entry.source.main_grade});
+      if (entry.source.main_grade === 2) levelTwoPatterns.set(pattern.zh, pattern);
       examples.set(pattern.example.id, pattern.example);
     }
   }
@@ -29,6 +33,11 @@ const COLLEGE_NAME = '北京师范大学国际中文教育学院';
 const defaults = () => ({energy:START_ENERGY, snacks:0, tick:Date.now(), born:Date.now(), signins:{}, events:[], learned:{}, reviewed:{}, studyDays:{}, favoriteWords:{}, favoriteExamples:{}, pinyin:true, english:true, gamePinyin:false, gameEnglish:false});
 let saved = defaults();
 try { saved = {...saved, ...JSON.parse(localStorage.getItem(STORAGE) || '{}')}; } catch { /* file storage can be unavailable */ }
+let activeLevel = availableLevels.has(saved.level) ? saved.level : 1;
+const levelName = (level, english) => english ? (level === 7 ? 'Levels 7–9' : `Level ${level}`) : levelNames[level - 1];
+const levelTitle = (level = activeLevel) => `HSK ${levelName(level, true)}`;
+const levelEntries = () => content.entries.filter(entry => entry.source.main_grade === activeLevel);
+const isCurrentLevel = id => entries.get(id)?.source.main_grade === activeLevel;
 let page = {name:'cover'};
 let historyStack = [];
 let lesson;
@@ -156,7 +165,7 @@ function coverView() {
     <main class="wrap" id="main" tabindex="-1"><div class="cover-hero"><section class="cover-copy">
     <p class="section-label">HSK 动词网络</p><h1>从一个动词，<br>学会<em>一句话。</em></h1>
     <p>verbnet 帮中文学习者把词义、发音和真实用法连起来。从「吃」学到「吃苹果」，再把它用进一句话。</p>
-    <div class="cover-actions">${primary('开始体验','home')}<span class="note">${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
+    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一级和二级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
     <div class="hero-stage">${puppy(petStatus(10,0,0))}<span class="hero-caption">你的学习搭档</span>
     <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
     <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡','字','自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
@@ -167,7 +176,7 @@ function coverView() {
 
 function homeView() {
   const signed = Boolean(saved.signins[dateKey()]);
-  const available = [...entries.values()].filter(entry => !saved.learned[entry.id]).length;
+  const available = levelEntries().filter(entry => !saved.learned[entry.id]).length;
   const waiting = dueEntries().length;
   const state = petStatus();
   const sign = signed && checkinOpen ? outline('查看签到记录','checkins') : primary(signed ? '看小狗状态' : '签到 · +1 精神力','sign');
@@ -179,8 +188,9 @@ function homeView() {
     <div class="mode-grid">${miniFeature('学习','字',available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div>`;
 }
 
-const coreEntries = [...entries.values()].filter(entry => entry.senses.some(sense => sense.patterns.some(pattern => pattern.teaching_layer === '核心候选')));
-const extraEntries = [...entries.values()].filter(entry => !coreEntries.includes(entry));
+const coreEntryIds = new Set(content.entries.filter(entry => entry.senses.some(
+  sense => sense.patterns.some(pattern => pattern.teaching_layer === '核心候选')
+)).map(entry => entry.id));
 function shuffled(list) {
   const copy = [...list];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -191,39 +201,43 @@ function shuffled(list) {
 }
 function dueEntries() {
   const now = Date.now();
-  return Object.keys(saved.learned).filter(id => entries.has(id) && (!saved.reviewed[id] || saved.reviewed[id].due <= now));
+  return Object.keys(saved.learned).filter(id => isCurrentLevel(id) && (!saved.reviewed[id] || saved.reviewed[id].due <= now));
 }
 function beginLesson(mode, supplied = null, preview = false) {
   let ids = supplied;
   if (!ids && mode === 'learn') {
+    const currentEntries = levelEntries();
+    const coreEntries = currentEntries.filter(entry => coreEntryIds.has(entry.id));
+    const extraEntries = currentEntries.filter(entry => !coreEntryIds.has(entry.id));
     const unseen = coreEntries.filter(entry => !saved.learned[entry.id]);
     const extra = extraEntries.filter(entry => !saved.learned[entry.id]);
     ids = (unseen.length || extra.length ? [...shuffled(unseen),...shuffled(extra)] : shuffled(coreEntries)).slice(0,6).map(entry => entry.id);
   }
   if (!ids && mode === 'review') {
     const due = shuffled(dueEntries());
-    const already = Object.keys(saved.learned).filter(id => entries.has(id) && !due.includes(id));
+    const already = Object.keys(saved.learned).filter(id => isCurrentLevel(id) && !due.includes(id));
     ids = [...due,...shuffled(already)].slice(0,6);
   }
   lesson = {mode, ids, index:0, flipped:false, revealed:false, expanded:false, finished:0, earned:0, preview};
   go('lesson',{lesson});
 }
-function phraseGrade(pattern) {
-  const grades = new Set(pattern.partners.map(hit => hit.source_matches[0]?.main_grade).filter(grade=>grade !== undefined && grade !== 1));
-  return grades.size ? `Includes HSK ${[...grades].join(', ')} vocabulary` : 'Extension';
+function phraseGrade(pattern, level) {
+  const matched = pattern.matched_partner_grades ?? pattern.partners.map(hit => hit.source_matches[0]?.main_grade);
+  const grades = [...new Set(matched.filter(grade => typeof grade === 'string' || grade > level))];
+  return grades.length ? `Includes HSK ${grades.join(', ')} vocabulary` : 'Extension';
 }
-function collocationContent(pattern, showLevel = false) {
-  const level = showLevel && pattern.teaching_layer === '拓展' ? `<span class="tag extra">${safe(phraseGrade(pattern))}</span>` : '';
-  return `<span class="collocation-chinese" lang="zh-CN">${safe(pattern.zh)}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${safe(pattern.pinyin)}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${level}`;
+function collocationContent(pattern, level) {
+  const tag = level && pattern.teaching_layer === '拓展' ? `<span class="tag extra">${safe(phraseGrade(pattern, level))}</span>` : '';
+  return `<span class="collocation-chinese" lang="zh-CN">${safe(pattern.zh)}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${safe(pattern.pinyin)}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${tag}`;
 }
-function collocationCard(pattern, showLevel = false) {
-  return button(collocationContent(pattern,showLevel), 'detail', {className:'collocation-card',id:pattern.id});
+function collocationCard(pattern, level) {
+  return button(collocationContent(pattern, level), 'detail', {className:'collocation-card',id:pattern.id});
 }
 function wordNetwork(entry, omit = new Set()) {
   return entry.senses.map(sense => {
     const shown = sense.patterns.filter(pattern => !omit.has(pattern.id));
     if (!shown.length) return '';
-    return `<section class="meaning"><p class="group-head" lang="zh-CN">${safe(sense.meaning_zh)}</p>${englishLine(sense.gloss_en)}<div class="collocation-grid">${shown.map(pattern=>collocationCard(pattern,true)).join('')}</div></section>`;
+    return `<section class="meaning"><p class="group-head" lang="zh-CN">${safe(sense.meaning_zh)}</p>${englishLine(sense.gloss_en)}<div class="collocation-grid">${shown.map(pattern=>collocationCard(pattern, entry.source.main_grade)).join('')}</div></section>`;
   }).join('');
 }
 function favoriteWord(entry) {
@@ -231,10 +245,12 @@ function favoriteWord(entry) {
   return button(active ? '★' : '☆','favorite-word',{className:'icon-button star', id:entry.id, pressed:active, label:active ? 'Remove saved word' : 'Save word'});
 }
 function cardSummary(entry, expanded) {
-  const core = coreEntries.includes(entry);
+  const core = coreEntryIds.has(entry.id);
   const ranked = entry.senses.flatMap(sense => sense.patterns.map(pattern=>({sense,pattern})))
     .sort((left,right)=>Number(right.pattern.teaching_layer === '核心候选') - Number(left.pattern.teaching_layer === '核心候选'));
-  const preview = ranked.filter(row=>!core || row.pattern.teaching_layer==='核心候选').slice(0,3);
+  const preview = entry.preview_pattern_ids
+    ? entry.preview_pattern_ids.map(id => ranked.find(row => row.pattern.id === id))
+    : ranked.filter(row => !core || row.pattern.teaching_layer === '核心候选').slice(0,3);
   const lead = preview[0]?.sense ?? entry.senses[0];
   const example = lead.example;
   const list = `<div class="collocation-grid">${preview.map(({pattern})=>collocationCard(pattern)).join('')}</div>`;
@@ -249,7 +265,7 @@ function reviewNetwork(entry) {
     const pairs = sense.patterns.map(pattern=>{
       const {example} = pattern;
       return `<li class="review-pair">
-        <div class="collocation-card review-phrase">${collocationContent(pattern,true)}</div>
+        <div class="collocation-card review-phrase">${collocationContent(pattern, entry.source.main_grade)}</div>
         <div class="review-example"><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div>
       </li>`;
     }).join('');
@@ -270,9 +286,9 @@ function lessonView() {
     const hint = side === 'front' && !review ? '<span class="flip-hint" aria-hidden="true">↻ Tap to flip</span>' : '';
     return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}<div class="flash-copy">${body}</div></section>`;
   };
-  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : 'HSK Level 1'}</span><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
+  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : levelTitle(entry.source.main_grade)}</span><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
   const reverse = review ? reviewNetwork(entry) : `<span class="card-face-label"><span lang="zh-CN">${safe(entry.display_word)}</span> · Usage</span>${cardSummary(entry,lesson.expanded)}`;
-  return `<div lang="en">${studyHeading(title,`${lesson.preview?'Preview · ':''}HSK Level 1 · ${remaining}/${lesson.ids.length}`)}<div class="bar" aria-hidden="true"><i style="width:${remaining/lesson.ids.length*100}%"></i></div>
+  return `<div lang="en">${studyHeading(title,`${lesson.preview?'Preview · ':''}${levelTitle(entry.source.main_grade)} · ${remaining}/${lesson.ids.length}`)}<div class="bar" aria-hidden="true"><i style="width:${remaining/lesson.ids.length*100}%"></i></div>
     <div class="flashcard${review?' review-flashcard':''}"><div class="flash-stage${lesson.flipped?' turned':''}">${face('front',front,'Flip to the back')}${face('back',reverse,'Flip to the front')}</div></div>
     <div class="row actions lesson-actions">${review ? `${primary('Remembered · Next','complete',!lesson.revealed)}${button('Practice again','again',{className:'button outline',disabled:!lesson.revealed})}` : primary('Done · Next word','complete',!lesson.revealed)}</div></div>`;
 }
@@ -298,8 +314,8 @@ function exampleCard(example) {
   return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>Example sentence</h2>${button(active ? '★ Saved' : '☆ Save sentence','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div><div class="row"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</section>`;
 }
 function detailView() {
-  const pattern = patterns.get(page.id);
-  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern)) : 'HSK Level 1'}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
+  const {pattern, level} = patterns.get(page.id);
+  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern, level)) : levelTitle(level)}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
 }
 function wordView() {
   const entry = entries.get(page.id);
@@ -353,7 +369,11 @@ function recordsView() {
 }
 function libraryView() {
   const group = (label, words) => `<section class="sheet"><h2>${label}</h2><div class="word-index">${words.map(entry=>button(safe(entry.display_word),'word',{className:'button soft',id:entry.id})).join('')}</div></section>`;
-  return `${heading('一级动词词网',`${entries.size} 个词条 · 点一个动词展开已收录的用法`)}${group('一级学习内容',coreEntries)}${group('拓展词条',extraEntries)}`;
+  const currentEntries = levelEntries();
+  const label = levelName(activeLevel, false);
+  return `${heading(`${label}动词词网`,`${currentEntries.length} 个词条 · 点一个动词展开已收录的用法`)}
+    ${group(`${label}学习内容`,currentEntries.filter(entry => coreEntryIds.has(entry.id)))}
+    ${group('拓展词条',currentEntries.filter(entry => !coreEntryIds.has(entry.id)))}`;
 }
 function recordView() {
   const type = page.id;
@@ -432,10 +452,19 @@ function drawEnergy() {
 
 function openDialog(type) {
   const english = reviewInterface();
-  const levels = english ? ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 6','Levels 7–9'] : ['一级','二级','三级','四级','五级','六级','七至九级'];
+  const levels = levelNames.map((_, index) => {
+    const level = index + 1;
+    const available = availableLevels.has(level);
+    const selected = level === activeLevel;
+    const status = english
+      ? (selected ? 'Selected' : available ? 'Available' : 'Coming later')
+      : (selected ? '当前等级' : available ? '体验中' : '待完善');
+    return button(`${levelName(level, english)} · ${status}`,'choose-level',
+      {className:'button outline', id:level, disabled:!available, pressed:selected});
+  }).join('');
   dialog.lang = english ? 'en' : 'zh-CN';
   dialog.innerHTML = type === 'level'
-    ? `<h2 id="dialog-title">${english?'Choose an HSK level':'选择 HSK 等级'}</h2><div class="level-options">${levels.map((label,i)=>button(`${label} · ${english ? (i?'Coming later':'Available') : (i?'待完善':'体验中')}`,'level-one',{className:'button outline',disabled: Boolean(i)})).join('')}</div><div class="row actions">${outline(english?'Browse the Level 1 network':'查看一级词网','library')}${button(english?'Close':'关闭','close-dialog',{className:'muted-button'})}</div>`
+    ? `<h2 id="dialog-title">${english?'Choose an HSK level':'选择 HSK 等级'}</h2><div class="level-options">${levels}</div><div class="row actions">${outline(english ? `Browse the ${levelName(activeLevel, true)} network` : `查看${levelName(activeLevel, false)}词网`,'library')}${button(english?'Close':'关闭','close-dialog',{className:'muted-button'})}</div>`
     : `<h2 id="dialog-title">${english?'Invite friends':'邀请朋友一起玩'}</h2><p>${english?'Friend invitations are coming later.':'好友功能筹备中。'}</p>${primary(english?'Got it':'知道了','close-dialog')}`;
   dialog.showModal();
 }
@@ -455,7 +484,7 @@ function render(focusMain = false) {
     const chromeLang = english ? ' lang="en"' : '';
     const views = {home:homeView,lesson:lessonView,detail:detailView,word:wordView,practice:practiceMenu,game:gameView,records:recordsView,record:recordView,checkins:calendarView,library:libraryView};
     const nav = (label,sign,action,isCurrent)=>`<button type="button" class="nav-button" data-action="${action}"${isCurrent?' aria-current="page"':''}><b aria-hidden="true">${sign}</b>${label}</button>`;
-    app.innerHTML = `<header class="shell app-head"${chromeLang}>${button(english?'HSK Level 1 ⌄':'HSK 一级 ⌄','level',{className:'level',label:english?'Choose an HSK level':'选择 HSK 等级'})}<div class="app-head-links">${page.name==='home'?'':button(english?'Learning home':'学习首页','home',{className:'app-home-link',label:english?'Return to learning home':'返回学习首页'})}${brand()}</div></header>
+    app.innerHTML = `<header class="shell app-head"${chromeLang}>${button(`HSK ${levelName(activeLevel, english)} ⌄`,'level',{className:'level',label:english?'Choose an HSK level':'选择 HSK 等级'})}<div class="app-head-links">${page.name==='home'?'':button(english?'Learning home':'学习首页','home',{className:'app-home-link',label:english?'Return to learning home':'返回学习首页'})}${brand()}</div></header>
       <main class="shell workspace" id="main" tabindex="-1">${views[page.name]()}${page.name === 'home' ? `<footer class="app-credit">${collegeLink()}<span>© 2026</span></footer>` : ''}</main><nav class="bottom"${chromeLang} aria-label="${english?'Personal tools':'个人功能'}"><div class="bottom-inner">${nav(english?'Invite friends':'邀请朋友','♧','invite',false)}${nav(english?'My learning':'我的学习','▤','records',['records','record'].includes(page.name))}${nav(english?'Check-ins':'我的签到','◷','checkins',page.name==='checkins')}</div></nav>`;
     if (page.name === 'checkins') drawEnergy();
     if (page.name === 'game') drawPracticePicture();
@@ -527,7 +556,16 @@ const actions = {
   level: () => openDialog('level'),
   invite: () => openDialog('invite'),
   'close-dialog': () => dialog.close(),
-  'level-one': () => { dialog.close(); toast(reviewInterface()?'Using HSK Level 1':'当前使用 HSK 一级'); },
+  'choose-level': id => {
+    const level = Number(id);
+    if (!availableLevels.has(level)) return;
+    dialog.close();
+    if (level === activeLevel) return;
+    activeLevel = saved.level = level;
+    persist();
+    home();
+    toast(`当前使用 HSK ${levelName(level, false)}`);
+  },
   'pet-pat': () => {
     const pet = app.querySelector('.puppy-stage');
     pet.classList.remove('patted');
@@ -561,7 +599,10 @@ const actions = {
   },
   'start-learn': () => beginLesson('learn'),
   'start-review': () => beginLesson('review'),
-  'preview-review': () => beginLesson('review',['hsk-21'],true),
+  'preview-review': () => {
+    const sample = levelEntries().find(entry => entry.display_word === (activeLevel === 1 ? '吃' : '点'));
+    beginLesson('review',[sample.id],true);
+  },
   'cover-learn': () => { home(); beginLesson('learn'); },
   'cover-review': () => { home(); beginLesson('review'); },
   'cover-game': () => { home(); actions['practice-menu'](); },

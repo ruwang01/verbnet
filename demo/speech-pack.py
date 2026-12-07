@@ -4,35 +4,15 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 import wave
 
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / 'outputs/HSK一级动词语义网络.json'
+from site_data import utterances, word_data
+
 VOICE_ID = 3  # Kokoro v1.1-zh zf_001, Mandarin female.
 SPEECH_SPEED = 0.84
-
-
-def utterances():
-    data = json.loads(DATA.read_text(encoding='utf-8'))
-    texts = set()
-    for entry in data['entries']:
-        texts.add(entry['display_word'])
-        for sense in entry['senses']:
-            texts.add(sense['example']['zh'])
-            for pattern in sense['patterns']:
-                texts.add(pattern['zh'])
-                texts.add(pattern['example']['zh'])
-    practice = (ROOT / 'demo/practice-content.js').read_text(encoding='utf-8')
-    texts.update(re.findall(r"\baudio:'([^']+)'", practice))
-    app = (ROOT / 'demo/app.js').read_text(encoding='utf-8')
-    mood_lines = app.split('function petStatus(', 1)[1].split('function meter(', 1)[0]
-    for expression in re.findall(r"\bline:\s*(.*?)\s*\}", mood_lines):
-        texts.update(re.findall(r"'([^']+)'", expression))
-    return sorted(texts, key=lambda text: (len(text), text))
 
 
 def clip_filename(text):
@@ -100,7 +80,7 @@ def main():
     if args.threads < 1 or (args.limit is not None and args.limit < 1):
         parser.error('Threads and limit must be positive.')
     args.output.mkdir(parents=True, exist_ok=True)
-    requested = utterances()
+    requested = utterances(word_data()['entries'])
     index = {text: clip_filename(text) for text in requested}
     (args.output / 'manifest.json').write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding='utf-8')
     pending = [text for text, filename in index.items() if not (args.output / filename).is_file()]
