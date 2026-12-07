@@ -99,7 +99,15 @@ function go(name, options = {}) {
 }
 function back() {
   page = historyStack.pop() ?? {name:'home'};
+  const resume = page.cardReturn;
+  delete page.cardReturn;
   render(true);
+  if (resume) {
+    const copy = app.querySelector('.face-back .flash-copy');
+    if (!copy) return;
+    copy.scrollTop = resume.scrollTop;
+    copy.querySelector(`button[data-action="detail"][data-id="${CSS.escape(resume.id)}"]`)?.focus({preventScroll:true});
+  }
 }
 function home() {
   page = {name:'home'};
@@ -181,11 +189,11 @@ function homeView() {
   const state = petStatus();
   const sign = signed && checkinOpen ? outline('查看签到记录','checkins') : primary(signed ? '看小狗状态' : '签到 · +1 精神力','sign');
   const pouch = `<div class="treat-pouch"><span class="treat-biscuit" aria-hidden="true"></span><span>零食 ${saved.snacks} 份</span>${saved.snacks ? button('喂小狗','feed',{className:'button feed-button'}) : '<small>全对一轮可获得</small>'}</div>`;
-  return `<div class="home-copy"><h1>今天学个动词吧</h1><p>${todayName()}</p></div><section class="pet-panel">
+  return `<div class="home-content"><div class="home-copy"><h1>今天学个动词吧</h1><p>${todayName()}</p></div><section class="pet-panel">
     <div class="pet-text"><h2>${state.title}</h2>${checkinOpen ? meter(saved.energy) : ''}<p class="pet-dialogue">${state.line}</p>
     ${sign}${pouch}</div>
     ${puppy(state,true)}</section>
-    <div class="mode-grid">${miniFeature('学习','字',available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div>`;
+    <div class="mode-grid">${miniFeature('学习','字',available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div></div>`;
 }
 
 const coreEntryIds = new Set(content.entries.filter(entry => entry.senses.some(
@@ -230,8 +238,8 @@ function collocationContent(pattern, level) {
   const tag = level && pattern.teaching_layer === '拓展' ? `<span class="tag extra">${safe(phraseGrade(pattern, level))}</span>` : '';
   return `<span class="collocation-chinese" lang="zh-CN">${safe(pattern.zh)}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${safe(pattern.pinyin)}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${tag}`;
 }
-function collocationCard(pattern, level) {
-  return button(collocationContent(pattern, level), 'detail', {className:'collocation-card',id:pattern.id});
+function collocationCard(pattern, level, className = 'collocation-card') {
+  return button(collocationContent(pattern, level), 'detail', {className, id:pattern.id});
 }
 function wordNetwork(entry, omit = new Set()) {
   return entry.senses.map(sense => {
@@ -266,7 +274,7 @@ function reviewNetwork(entry) {
     const pairs = sense.patterns.map(pattern=>{
       const {example} = pattern;
       return `<li class="review-pair">
-        <div class="collocation-card review-phrase">${collocationContent(pattern, entry.source.main_grade)}</div>
+        ${collocationCard(pattern, entry.source.main_grade, 'collocation-card review-phrase')}
         <div class="review-example"><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div>
       </li>`;
     }).join('');
@@ -285,7 +293,8 @@ function lessonView() {
   const face = (side, body, label) => {
     const active = lesson.flipped === (side === 'back');
     const hint = side === 'front' && !review ? '<span class="flip-hint" aria-hidden="true">↻ Tap to flip</span>' : '';
-    return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}<div class="flash-copy">${body}</div></section>`;
+    const copy = side === 'back' ? `<div class="card-flow">${body}</div>` : body;
+    return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}<div class="flash-copy">${copy}</div></section>`;
   };
   const front = `<span class="card-face-label">${review ? 'Recall a collocation' : levelTitle(entry.source.main_grade)}</span><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
   const reverse = review ? reviewNetwork(entry) : cardSummary(entry,lesson.expanded);
@@ -479,8 +488,9 @@ function render(focusMain = false) {
   displayedPetState=petStatus().line;
   if (page.lesson) lesson=page.lesson;
   if (page.game) game=page.game;
-  app.className = page.name === 'home' ? 'home-screen' :
-    page.name === 'lesson' && lesson.index < lesson.ids.length ? 'card-screen' : '';
+  const cardOpen = page.name === 'lesson' && lesson.index < lesson.ids.length;
+  app.className = cardOpen ? 'card-screen' : page.name === 'cover' ? '' :
+    page.name === 'home' ? 'flow-screen home-screen' : 'flow-screen';
   if (page.name === 'cover') app.innerHTML = coverView();
   else {
     const english = reviewInterface();
@@ -616,7 +626,13 @@ const actions = {
   pinyin: () => { saved.pinyin=!saved.pinyin; persist(); render(); },
   english: () => { saved.english=!saved.english; persist(); render(); },
   speak: handleSpeech,
-  detail: id => go('detail',{id}),
+  detail: id => {
+    if (page.name === 'lesson') {
+      const copy = app.querySelector('.face-back .flash-copy');
+      if (copy) page.cardReturn = {id, scrollTop:copy.scrollTop};
+    }
+    go('detail',{id});
+  },
   word: id => go('word',{id}),
   records: () => { if (page.name !== 'records') go('records'); },
   record: id => go('record',{id}),

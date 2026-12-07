@@ -140,14 +140,6 @@
 .lesson-frame .face-back .flash-copy { padding-bottom: clamp(9px, 1.8vh, 22px); }
 .lesson-frame .lesson-actions .button { padding-block: 7px; min-height: 40px; }
 
-.lesson-frame .flashcard:not(.review-flashcard) .face-back .flash-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: safe center;
-}
-.lesson-frame .flashcard:not(.review-flashcard) .face-back .flash-copy > * { flex: 0 0 auto; }
-
-
 /* Keep the controls beside the word and give both languages room to wrap. */
 .learn-toolbar, .review-toolbar {
   display: flex;
@@ -160,9 +152,10 @@
 .lesson-frame .card-meaning { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
 .lesson-frame .card-meaning strong { font-size: clamp(1rem, 2.1vw, 1.27rem); }
 .lesson-frame .learn-card-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
 }
 .learn-card-body .card-example { margin: 0; padding: 0; }
 .lesson-frame .review-example .row,
@@ -171,20 +164,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px;
 }
-.learn-card-body .collocation-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.75rem), 1fr));
-}
 .learn-card-body .collocation-card { min-height: 0; }
-
-@media (min-width: 700px) {
-  .lesson-frame .face-back .flash-copy { max-width: calc(var(--study-width) + 5rem); }
-  .lesson-frame .review-flashcard .face-back .flash-copy { max-width: var(--review-width); }
-  .lesson-frame .learn-card-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
-
-@media (min-width: 360px) and (max-width: 590px) {
-  .lesson-frame .review-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-}
 
 @media (max-height: 800px) {
   .lesson-frame .study-hints .button { min-height: 30px; padding: 4px 8px; }
@@ -221,7 +201,6 @@
   .lesson-frame .study-hints .button { padding-inline: 5px; font-size: .78rem; }
   .lesson-frame .review-branches { padding-left: 0; }
   .lesson-frame .review-branch::before, .lesson-frame .review-branches::before { display: none; }
-  .lesson-frame .review-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
   .card-screen .app-head { min-height: 48px; }
   .card-screen .app-head .level { min-height: 36px; padding-block: 4px; }
   .lesson-heading .screen-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 5px; }
@@ -230,4 +209,117 @@
   .lesson-frame .face-back .flash-copy { padding: 7px 8px; }
   .lesson-frame .learn-card-body .collocation-card { padding: 4px 5px; }
   .lesson-frame .card-example .group-head, .lesson-frame .learn-collocations .group-head { margin-top: 3px; }
+}
+
+/* Short activities use the free space; long ones keep their natural scroll height. */
+.flow-screen {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.flow-screen .workspace {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin-block: 0;
+  padding-block: clamp(14px, 2.3vh, 34px);
+}
+.flow-screen .bottom { position: sticky; }
+/* Keep the credit close to navigation while the activity group uses the space above it. */
+.flow-screen.home-screen .workspace {
+  justify-content: flex-start;
+  gap: clamp(12px, 1.8vh, 22px);
+  padding-block: clamp(12px, 2.2vh, 28px) 12px;
+}
+.home-content {
+  display: grid;
+  gap: clamp(14px, 2.25vh, 30px);
+  margin-block: auto;
+}
+.home-content .home-copy, .home-content .mode-grid { margin: 0; }
+.home-screen .mode { min-height: clamp(100px, 10.9vh, 128px); }
+.home-screen .app-credit { flex: 0 0 auto; margin: 0; }
+.home-screen .nav-button {
+  min-height: clamp(70px, 8.4vh, 96px);
+  padding-block: 8px;
+}
+
+.lesson-frame .face-back .flash-copy {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+}
+
+.card-flow {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: min(100%, 40rem);
+  gap: clamp(4px, .6vh, 12px);
+  margin-block: auto;
+}
+.card-flow > * { flex: 0 0 auto; }
+.card-flow .review-network {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+.collocation-grid, .review-pair, .practice-options { display: flex; flex-wrap: wrap; }
+.collocation-grid > .collocation-card, .learn-card-body > div,
+.review-pair > div, .review-pair > button, .practice-options > button {
+  flex: 1 0 auto;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.review-pair .review-example { flex-grow: 2; }
+.review-pair .review-phrase { padding-inline-end: 24px; }
+.review-pair .review-phrase::after {
+  position: absolute;
+  top: 14px;
+  right: 11px;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+  content: '';
+  transform: rotate(45deg);
+}
+.review-pair .review-phrase:hover, .review-pair .review-phrase:focus-visible { background: #e8f2ff; }
+.practice-options > button { min-inline-size: min(100%, calc((100% - 10px) / 2)); }
+.sort-tile { max-inline-size: 100%; }
+
+.collocation-chinese, .card-example strong[lang="zh-CN"], .review-example strong[lang="zh-CN"],
+.example-panel strong[lang="zh-CN"], .practice-sentence, .practice-model strong[lang="zh-CN"],
+.practice-options strong[lang="zh-CN"], .pair-tile strong[lang="zh-CN"], .sort-tile strong[lang="zh-CN"] {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.collocation-pinyin, .collocation-english, .card-example p[lang], .review-example p[lang],
+.practice-options small[lang], .pair-tile small[lang] { overflow-wrap: break-word; }
+
+@media (max-width: 420px) {
+  .pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-height: 760px) {
+  .card-screen .workspace { padding-block: 5px; }
+  .lesson-frame { gap: 5px; }
+  .lesson-frame .face-back .flash-copy { padding-block: clamp(6px, 1.08vh, 8px); }
+  .card-flow { gap: 3px; }
+  .lesson-frame .learn-card-body { row-gap: 5px; }
+  .lesson-frame .card-more { margin-top: 5px; padding-top: 5px; }
+}
+
+@media (max-height: 650px) {
+  .home-screen .app-head { min-height: 54px; }
+  .flow-screen.home-screen .workspace { gap: 10px; padding-block: 8px 12px; }
+  .home-content { gap: 9px; }
+  .home-screen .home-copy h1 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); }
+  .home-screen .pet-panel { padding-block: 14px; }
 }
