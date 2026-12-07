@@ -35,6 +35,7 @@ assets = {
     'puppySmile': embedded_image('puppy-smile.webp', 'image/webp'),
     'puppySide': embedded_image('puppy-side.webp', 'image/webp'),
     'puppyRoll': embedded_image('puppy-roll.webp', 'image/webp'),
+    'puppyOrbit': embedded_image('puppy-orbit.webp', 'image/webp'),
     'collegeLogo': embedded_image('bnu-college-logo.png', 'image/png'),
 }
 
@@ -76,7 +77,9 @@ if args.require_complete_audio:
 template = (source / 'index.html').read_text(encoding='utf-8')
 parts = {
     '/* DEMO_STYLES */': (source / 'styles.css').read_text(encoding='utf-8'),
-    '/* DEMO_SCRIPT */': '\n'.join((source / name).read_text(encoding='utf-8') for name in (*PRACTICE_FILES, 'practice.js', 'app.js')),
+    '/* DEMO_SCRIPT */': '\n'.join((source / name).read_text(encoding='utf-8') for name in (
+        *PRACTICE_FILES, 'practice.js', 'puppy-viewer.js', 'app.js',
+    )),
     'DEMO_WORD_DATA': payload,
     'DEMO_SITE_ASSETS': json.dumps(assets, separators=(',', ':')),
     'DEMO_SPEECH_PACK': json.dumps(audio, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'),

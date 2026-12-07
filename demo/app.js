@@ -156,8 +156,8 @@ function puppy(state, speaks = false) {
   const reactions = ['Smile','Side','Roll'].map(name =>
     `<img class="pup-reaction pup-${name.toLowerCase()}" src="${assets[`puppy${name}`]}" alt="" draggable="false">`
   ).join('');
-  const body = `<span class="puppy-spark a" aria-hidden="true">✦</span><span class="puppy-spark b" aria-hidden="true">✧</span>${pose==='hungry'?'<span class="puppy-tummy" aria-hidden="true">咕噜…</span>':''}<span class="puppy-rest" aria-hidden="true">z<span>z</span></span><span class="puppy-shadow" aria-hidden="true"></span>${sprite}${reactions}<span class="hero-caption" aria-hidden="true">拖动转身 · 点击摸摸</span>`;
-  const label = `虚拟小狗，${title}。左右拖动让小狗转身，点击让小狗微笑，连续点击四次让小狗打滚。`;
+  const body = `<span class="puppy-spark a" aria-hidden="true">✦</span><span class="puppy-spark b" aria-hidden="true">✧</span>${pose==='hungry'?'<span class="puppy-tummy" aria-hidden="true">咕噜…</span>':''}<span class="puppy-rest" aria-hidden="true">z<span>z</span></span><span class="puppy-shadow" aria-hidden="true"></span>${sprite}${reactions}<span class="hero-caption" aria-hidden="true">拖动旋转 · 双击复位</span>`;
+  const label = `虚拟小狗，${title}。向任意方向拖动或按方向键旋转，单击微笑，双击回到正面，连续点击四次打滚。`;
   return button(body,'pet-pat',{className:`puppy-stage ${pose}`,id:speaks?'speaks':'cover',label});
 }
 function collegeLink() {
@@ -167,6 +167,7 @@ function collegeLink() {
 function collegeFooter() {
   return `<footer class="college-footer"><div class="wrap college-footer-inner">${collegeLink()}<span>© 2026</span></div></footer>`;
 }
+const openBookIcon = '<span class="book-icon"></span>';
 function miniFeature(title, symbol, description, action, variant = '', className = 'feature') {
   return button(`<span class="glyph ${variant}" aria-hidden="true">${symbol}</span><span><strong>${title}</strong><p>${description}</p></span>`, action, {className});
 }
@@ -179,7 +180,7 @@ function coverView() {
     <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至三级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
     <div class="hero-stage">${puppy(petStatus(10,0,0))}
     <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
-    <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡','字','自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
+    <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡',openBookIcon,'自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
     <section class="cover-section cover-pet" id="cover-pet"><div class="cover-pet-intro"><span class="treat-biscuit" aria-hidden="true"></span><h2>养宠规则</h2><p>签到、学习和复习都会让小狗更精神。练习赢到的零食可以先存着，想喂时再回学习首页。</p></div><dl class="pet-rules"><div><dt>照顾小狗</dt><dd>每天首次签到、学完一个新词、复习一个词，各加 1 点精神力。同一个词当天重复复习只加一次。</dd></div><div><dt>看精神力</dt><dd>每过 4 小时减 1 点，离线也计时。连续 10 小时没有完成学习、复习或一轮练习，小狗会饿。0 点时完全没力气，达到满分 ${MAX_ENERGY} 点时会站起来。点「我的签到」可回看变化。</dd></div><div><dt>拿零食来喂</dt><dd>整轮练习首次作答全对，奖励 1 份零食。点「喂小狗」消耗 1 份零食，精神力加 1 点，满值时仍可喂食。</dd></div></dl></section>
     <section class="cover-section cover-progress"><div><h2>找回学过的词和句子</h2><p>在「我的学习」查看今日已学、全部已学，以及单词本和句库。学习进度、收藏和小狗状态保存在当前浏览器。</p></div>${outline('进入学习首页','home')}</section></main>
     ${collegeFooter()}`;
@@ -196,7 +197,7 @@ function homeView() {
     <div class="pet-text"><h2>${state.title}</h2>${checkinOpen ? meter(saved.energy) : ''}<p class="pet-dialogue">${state.line}</p>
     ${sign}${pouch}</div>
     ${puppy(state,true)}</section>
-    <div class="mode-grid">${miniFeature('学习','字',available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div></div>`;
+    <div class="mode-grid">${miniFeature('学习',openBookIcon,available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div></div>`;
 }
 
 const coreEntryIds = new Set(content.entries.filter(entry => entry.senses.some(
@@ -480,10 +481,10 @@ function openDialog(type) {
     const level = index + 1;
     const available = availableLevels.has(level);
     const selected = level === activeLevel;
-    const status = english
-      ? (selected ? 'Selected' : available ? 'Available' : 'Coming later')
-      : (selected ? '当前等级' : available ? '体验中' : '待完善');
-    return button(`${levelName(level, english)} · ${status}`,'choose-level',
+    let name = levelName(level, english);
+    if (selected) name += english ? ' · Selected' : ' · 当前等级';
+    if (!available) name += english ? ' · Coming later' : ' · 待完善';
+    return button(name,'choose-level',
       {className:'button outline', id:level, disabled:!available, pressed:selected});
   }).join('');
   dialog.lang = english ? 'en' : 'zh-CN';
@@ -498,6 +499,9 @@ function reviewInterface() {
 }
 
 function render(focusMain = false) {
+  activePuppyViewer?.dispose();
+  activePuppyViewer = undefined;
+  puppyDrag = undefined;
   settle();
   displayedPetState=petStatus().line;
   if (page.lesson) lesson=page.lesson;
@@ -527,10 +531,19 @@ const studyInterface = () => ['lesson','detail','word'].includes(page.name)
 
 const puppyGestures = new WeakMap();
 let puppyDrag;
+let activePuppyViewer;
 
 function puppyGesture(pet) {
   if (!puppyGestures.has(pet)) puppyGestures.set(pet, {angle:0, taps:0, lastTap:-Infinity});
   return puppyGestures.get(pet);
+}
+
+function openPuppyViewer(pet, state) {
+  if (state.viewer === undefined) {
+    state.viewer = createPuppyViewer(pet);
+    if (state.viewer) activePuppyViewer = state.viewer;
+  }
+  return state.viewer;
 }
 
 function turnPuppy(pet, angle) {
@@ -550,10 +563,18 @@ function patPuppy(pet, event) {
   if (pet.classList.contains('rolling')) return;
 
   const now = performance.now();
-  state.taps = now - state.lastTap <= 850 ? state.taps + 1 : 1;
+  state.taps = now - state.lastTap <= 500 ? state.taps + 1 : 1;
   state.lastTap = now;
   clearTimeout(state.reaction);
   state.angle = 0;
+  if (state.taps === 2) {
+    state.viewer?.reset();
+    pet.classList.remove('patted');
+    delete pet.dataset.direction;
+    pet.style.removeProperty('--pup-turn');
+    pet.style.removeProperty('--pup-shift');
+    return;
+  }
   turnPuppy(pet, 0);
   pet.classList.add('patted');
   const rolling = state.taps === 4;
@@ -572,7 +593,11 @@ app.addEventListener('pointerdown', event => {
   const state = puppyGesture(pet);
   state.suppressClick = false;
   if (pet.classList.contains('rolling')) return;
-  puppyDrag = {pet, state, id:event.pointerId, x:event.clientX, angle:state.angle, moved:false};
+  puppyDrag = {
+    pet, state, id:event.pointerId,
+    x:event.clientX, y:event.clientY, lastX:event.clientX, lastY:event.clientY,
+    angle:state.angle, moved:false,
+  };
   pet.setPointerCapture(event.pointerId);
 });
 
@@ -581,7 +606,7 @@ app.addEventListener('pointermove', event => {
   if (!drag || drag.id !== event.pointerId) return;
   const {pet, state} = drag;
   const distance = event.clientX - drag.x;
-  if (!drag.moved && Math.abs(distance) < 5) return;
+  if (!drag.moved && Math.hypot(distance, event.clientY - drag.y) < 5) return;
   if (!drag.moved) {
     drag.moved = true;
     state.taps = 0;
@@ -590,9 +615,16 @@ app.addEventListener('pointermove', event => {
     clearTimeout(state.reaction);
     pet.classList.remove('patted');
     pet.classList.add('dragging');
+    openPuppyViewer(pet, state);
   }
-  state.angle = Math.max(-1, Math.min(1, drag.angle + distance / 32));
-  turnPuppy(pet, state.angle);
+  if (state.viewer) {
+    state.viewer.turn(event.clientX - drag.lastX, event.clientY - drag.lastY, true);
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+  } else {
+    state.angle = Math.max(-1, Math.min(1, drag.angle + distance / 32));
+    turnPuppy(pet, state.angle);
+  }
 });
 
 function finishPuppyDrag(event) {
@@ -603,12 +635,24 @@ function finishPuppyDrag(event) {
   const {pet, state} = drag;
   if (event.type !== 'pointerup') state.angle = drag.angle;
   pet.classList.remove('dragging');
-  turnPuppy(pet, state.angle);
+  if (state.viewer) state.viewer.finishDrag();
+  else turnPuppy(pet, state.angle);
 }
 
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   app.addEventListener(type, finishPuppyDrag);
 }
+
+const puppyArrowTurns = {ArrowLeft:[-18,0], ArrowRight:[18,0], ArrowUp:[0,-18], ArrowDown:[0,18]};
+app.addEventListener('keydown', event => {
+  const pet = event.target.closest('.puppy-stage');
+  const turn = puppyArrowTurns[event.key];
+  if (!pet || !turn || pet.classList.contains('rolling')) return;
+  const viewer = openPuppyViewer(pet, puppyGesture(pet));
+  if (!viewer) return;
+  event.preventDefault();
+  viewer.turn(...turn);
+});
 
 function handleSpeech(text) {
   if (activeClip) {
