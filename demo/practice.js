@@ -108,7 +108,7 @@ function practiceQuestionView() {
   const replacement = q.line ? `<div class="practice-sentence" lang="zh-CN" aria-label="Current sentence">${safe(q.line[0])}<span class="${game.selected.length?'new-word':''}">${safe(game.selected[0] ?? q.line[1])}</span>${safe(q.line[2])}</div>` : '';
   const model = q.model ? `<div class="practice-model"><small>Familiar sentence</small><strong lang="zh-CN">${safe(q.model)}</strong></div>` : '';
   return `<div class="bar" aria-hidden="true"><i style="width:${number/game.questions.length*100}%"></i></div><section class="sheet game practice-question">
-    ${q.target ? `<div class="practice-target" lang="zh-CN">${safe(q.target)}</div>` : ''}${model}<h2>${safe(q.prompt)}</h2>${replacement}
+    ${q.target ? `<div class="practice-target mode-headword" lang="zh-CN">${safe(q.target)}</div>` : ''}${model}<h2>${safe(q.prompt)}</h2>${replacement}
     ${q.image ? `<canvas class="practice-picture" data-scene="${safe(q.image)}" width="640" height="282" role="img" aria-label="${safe(q.alt)}">${safe(q.alt)}</canvas>` : ''}
     ${q.audio ? `<div class="row">${speakButton(q.audio,'Play prompt audio')}${outline('Audio unavailable? Choose a different mode','practice-menu')}</div>` : ''}
     ${practiceHints()}${type === 'order' ? sortableTiles() : optionCards}
@@ -120,7 +120,7 @@ function gameView() {
   const {title} = practiceTypes[game.type];
   const subtitle = game.type === 'pairs' || game.type === 'animals' ? levelTitle() : `${levelTitle()} · Question ${game.index+1} of ${game.questions.length}`;
   const board = game.type==='pairs' ? pairBoard() : game.type==='animals' ? animalBoardView() : practiceQuestionView();
-  return `<div lang="en">${practiceHeading(title,subtitle)}${board}</div>`;
+  return `<div lang="en"><div class="practice-game-heading">${practiceHeading(title,subtitle)}</div>${board}</div>`;
 }
 
 const ANIMAL_WIDTH = 5;
@@ -208,7 +208,7 @@ function animalBoardView() {
     const highlight=game.hint?.includes(index)?' hinted':'';
     return button(`<span aria-hidden="true">${animal[0]}</span>`,'animal-swap',{id:index,className:`animal-tile animal-${value ?? 'empty'}${highlight}`,label:`${animal[1]}, row ${Math.floor(index/ANIMAL_WIDTH)+1}, column ${index%ANIMAL_WIDTH+1}`,pressed:game.selected===index,disabled:locked || value==null});
   }).join('');
-  const gate=game.phase==='question'?`<section class="animal-gate" aria-labelledby="animal-gate-title"><div class="animal-question"><span class="tag">Animal match · Challenge ${game.index+1} of ${game.questions.length}</span><p class="practice-target" lang="zh-CN">${safe(question.target)}</p><h2 id="animal-gate-title" tabindex="-1">${safe(question.prompt)}</h2>
+  const gate=game.phase==='question'?`<section class="animal-gate" aria-labelledby="animal-gate-title"><div class="animal-question"><span class="tag">Animal match · Challenge ${game.index+1} of ${game.questions.length}</span><p class="practice-target mode-headword" lang="zh-CN">${safe(question.target)}</p><h2 id="animal-gate-title" tabindex="-1">${safe(question.prompt)}</h2>
     <div class="option-grid practice-options">${question.choices.map(word=>button(practiceOption(word),'animal-option',{className:`option practice-option${game.answered && question.answers.includes(word)?' ok':''}${game.tried.includes(word)?' bad':''}`,id:word,pressed:game.choice===word,disabled:game.answered || game.tried.includes(word)})).join('')}</div>
     ${game.answered?`<p class="feedback" role="status">${safe(question.feedback)}</p>`:game.tried.length?'<p class="feedback wrong" role="status">Not quite. Try another card to continue.</p>':''}
     <div class="row actions">${game.answered?primary(game.index+1===game.questions.length?'See results':'Continue matching','animal-continue'):primary('Check answer','animal-answer',!game.choice)}</div></div></section>`:'';

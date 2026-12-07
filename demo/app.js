@@ -252,6 +252,18 @@ function favoriteWord(entry) {
   const active = Boolean(saved.favoriteWords[entry.id]);
   return button(active ? '★' : '☆','favorite-word',{className:'icon-button star', id:entry.id, pressed:active, label:active ? 'Remove saved word' : 'Save word'});
 }
+function wordToolbar(entry, {sense, extension = false} = {}) {
+  const meaning = sense ? (saved.english
+    ? `<p class="word-definition" lang="en">${safe(sense.gloss_en)}</p>`
+    : `<p class="word-definition" lang="zh-CN">${safe(sense.meaning_zh)}</p>`) : '';
+  return `<div class="word-toolbar">
+    <div class="word-heading"><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}${meaning}</div>
+    ${extension ? '<span class="tag extra">Extension</span>' : ''}${hintButtons()}
+  </div>`;
+}
+function exampleContent(example) {
+  return `<div class="example-line"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}`;
+}
 function cardSummary(entry, expanded) {
   const core = coreEntryIds.has(entry.id);
   const ranked = entry.senses.flatMap(sense => sense.patterns.map(pattern=>({sense,pattern})))
@@ -264,10 +276,9 @@ function cardSummary(entry, expanded) {
   const list = `<div class="collocation-grid">${preview.map(({pattern})=>collocationCard(pattern)).join('')}</div>`;
   const omit = new Set(preview.map(({pattern})=>pattern.id));
   const more = ranked.length>preview.length ? `<div class="card-more">${button(expanded?'Hide additional collocations':'Show more collocations','expand',{className:'button soft',pressed:expanded})}${expanded?wordNetwork(entry,omit):''}</div>` : '';
-  return `<div class="learn-toolbar"><span class="card-face-label" lang="zh-CN">${safe(entry.display_word)}</span>${core ? '' : '<span class="tag extra">Extension</span>'}${hintButtons()}</div>
-    <div class="card-meaning"><p class="group-head">Meaning</p>${saved.english ? `<strong lang="en">${safe(lead.gloss_en)}</strong>` : `<strong lang="zh-CN">${safe(lead.meaning_zh)}</strong>`}</div>
+  return `${wordToolbar(entry, {sense: lead, extension: !core})}
     <div class="learn-card-body"><div class="learn-collocations"><p class="group-head">Common collocations</p>${list}</div>
-    <div class="card-example"><p class="group-head">Example sentence</p><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div></div>${more}`;
+    <div class="card-example"><p class="group-head">Example sentence</p>${exampleContent(example)}</div></div>${more}`;
 }
 function reviewNetwork(entry) {
   const branches = entry.senses.map(sense=>{
@@ -275,13 +286,13 @@ function reviewNetwork(entry) {
       const {example} = pattern;
       return `<li class="review-pair">
         ${collocationCard(pattern, entry.source.main_grade, 'collocation-card review-phrase')}
-        <div class="review-example"><div class="row spread"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</div>
+        <div class="review-example">${exampleContent(example)}</div>
       </li>`;
     }).join('');
     return `<section class="review-branch" aria-labelledby="${safe(sense.id)}-review"><h3 id="${safe(sense.id)}-review" lang="zh-CN">${safe(sense.meaning_zh)}</h3>${englishLine(sense.gloss_en)}
       <ul class="review-pairs" aria-label="Collocations and matching sentences">${pairs}</ul></section>`;
   }).join('');
-  return `<div class="review-network"><div class="review-toolbar"><div class="review-hub"><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}</div>${hintButtons()}</div><div class="review-branches" aria-label="All collocations and examples">${branches}</div></div>`;
+  return `<div class="review-network">${wordToolbar(entry)}<div class="review-branches" aria-label="All collocations and examples">${branches}</div></div>`;
 }
 function lessonView() {
   const review = lesson.mode === 'review';
@@ -296,7 +307,7 @@ function lessonView() {
     const copy = side === 'back' ? `<div class="card-flow">${body}</div>` : body;
     return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}<div class="flash-copy">${copy}</div></section>`;
   };
-  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : levelTitle(entry.source.main_grade)}</span><h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
+  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : levelTitle(entry.source.main_grade)}</span><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
   const reverse = review ? reviewNetwork(entry) : cardSummary(entry,lesson.expanded);
   return `<div class="lesson-frame" lang="en"><div class="lesson-heading">${studyHeading(title,`${lesson.preview?'Preview · ':''}${levelTitle(entry.source.main_grade)} · ${remaining}/${lesson.ids.length}`)}</div><div class="bar" aria-hidden="true"><i style="width:${remaining/lesson.ids.length*100}%"></i></div>
     <div class="flashcard${review?' review-flashcard':''}"><div class="flash-stage${lesson.flipped?' turned':''}">${face('front',front,'Flip to the back')}${face('back',reverse,'Flip to the front')}</div></div>
@@ -321,11 +332,11 @@ function flipCard() {
 
 function exampleCard(example) {
   const active = Boolean(saved.favoriteExamples[example.id]);
-  return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>Example sentence</h2>${button(active ? '★ Saved' : '☆ Save sentence','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div><div class="row"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}</section>`;
+  return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>Example sentence</h2>${button(active ? '★ Saved' : '☆ Save sentence','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div>${exampleContent(example)}</section>`;
 }
 function detailView() {
   const {pattern, level} = patterns.get(page.id);
-  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern, level)) : levelTitle(level)}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
+  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern, level)) : levelTitle(level)}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word mode-headword" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
 }
 function wordView() {
   const entry = entries.get(page.id);
