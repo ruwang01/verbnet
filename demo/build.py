@@ -30,6 +30,9 @@ assets = {
     'puppy': embedded_image('puppy-mascot.webp', 'image/webp'),
     'puppyRest': embedded_image('puppy-rest.webp', 'image/webp'),
     'puppyStanding': embedded_image('puppy-standing.webp', 'image/webp'),
+    'puppySmile': embedded_image('puppy-smile.webp', 'image/webp'),
+    'puppySide': embedded_image('puppy-side.webp', 'image/webp'),
+    'puppyRoll': embedded_image('puppy-roll.webp', 'image/webp'),
     'collegeLogo': embedded_image('bnu-college-logo.png', 'image/png'),
 }
 audio = {}

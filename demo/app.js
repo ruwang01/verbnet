@@ -149,13 +149,16 @@ function meter(value) {
   const filled = Math.floor(value * segments / MAX_ENERGY);
   return `<div class="meter" role="meter" aria-label="小狗精神力" aria-valuemin="0" aria-valuemax="${MAX_ENERGY}" aria-valuenow="${value}" aria-valuetext="${value} 分，满分 ${MAX_ENERGY} 分">${Array.from({length:segments},(_,i)=>`<i class="${i<filled?'on':''}" aria-hidden="true"></i>`).join('')}<span aria-hidden="true">${value}/${MAX_ENERGY}</span></div>`;
 }
-function puppy(state, interactive = false) {
+function puppy(state, speaks = false) {
   const {pose,title} = state;
   const portrait = pose === 'full' ? (assets.puppyStanding ?? assets.puppy) : ['sleepy','empty'].includes(pose) ? (assets.puppyRest ?? assets.puppy) : assets.puppy;
   const sprite = portrait ? `<img class="pup pup-sprite" src="${portrait}" alt="" draggable="false">` : '<span class="pup"><i class="pup-tail"></i><i class="pup-body"></i><i class="pup-paw left"></i><i class="pup-paw right"></i><span class="pup-head"><i class="pup-ear left"></i><i class="pup-ear right"></i><i class="pup-tuft"></i><i class="pup-eye left"></i><i class="pup-eye right"></i><i class="pup-muzzle"></i><i class="pup-nose"></i><i class="pup-mouth"></i></span><i class="pup-collar"></i></span>';
-  const body = `<span class="puppy-spark a" aria-hidden="true">✦</span><span class="puppy-spark b" aria-hidden="true">✧</span>${pose==='hungry'?'<span class="puppy-tummy" aria-hidden="true">咕噜…</span>':''}<span class="puppy-rest" aria-hidden="true">z<span>z</span></span><span class="puppy-shadow"></span>${sprite}`;
-  const label = `虚拟小狗，${title}${interactive?'，点按听小狗说话':''}`;
-  return interactive ? button(body,'pet-pat',{className:`puppy-stage ${pose}`,label}) : `<div class="puppy-stage ${pose}" role="img" aria-label="${label}">${body}</div>`;
+  const reactions = ['Smile','Side','Roll'].map(name =>
+    `<img class="pup-reaction pup-${name.toLowerCase()}" src="${assets[`puppy${name}`]}" alt="" draggable="false">`
+  ).join('');
+  const body = `<span class="puppy-spark a" aria-hidden="true">✦</span><span class="puppy-spark b" aria-hidden="true">✧</span>${pose==='hungry'?'<span class="puppy-tummy" aria-hidden="true">咕噜…</span>':''}<span class="puppy-rest" aria-hidden="true">z<span>z</span></span><span class="puppy-shadow" aria-hidden="true"></span>${sprite}${reactions}<span class="hero-caption" aria-hidden="true">拖动转身 · 点击摸摸</span>`;
+  const label = `虚拟小狗，${title}。左右拖动让小狗转身，点击让小狗微笑，连续点击四次让小狗打滚。`;
+  return button(body,'pet-pat',{className:`puppy-stage ${pose}`,id:speaks?'speaks':'cover',label});
 }
 function collegeLink() {
   const logo = assets.collegeLogo ?? `${COLLEGE_HOME}Content/web/images/logo.png`;
@@ -174,7 +177,7 @@ function coverView() {
     <p class="section-label">HSK 动词网络</p><h1>从一个动词，<br>学会<em>一句话。</em></h1>
     <p>verbnet 帮中文学习者把词义、发音和真实用法连起来。从「吃」学到「吃苹果」，再把它用进一句话。</p>
     <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至三级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
-    <div class="hero-stage">${puppy(petStatus(10,0,0))}<span class="hero-caption">你的学习搭档</span>
+    <div class="hero-stage">${puppy(petStatus(10,0,0))}
     <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
     <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡','字','自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
     <section class="cover-section cover-pet" id="cover-pet"><div class="cover-pet-intro"><span class="treat-biscuit" aria-hidden="true"></span><h2>养宠规则</h2><p>签到、学习和复习都会让小狗更精神。练习赢到的零食可以先存着，想喂时再回学习首页。</p></div><dl class="pet-rules"><div><dt>照顾小狗</dt><dd>每天首次签到、学完一个新词、复习一个词，各加 1 点精神力。同一个词当天重复复习只加一次。</dd></div><div><dt>看精神力</dt><dd>每过 4 小时减 1 点，离线也计时。连续 10 小时没有完成学习、复习或一轮练习，小狗会饿。0 点时完全没力气，达到满分 ${MAX_ENERGY} 点时会站起来。点「我的签到」可回看变化。</dd></div><div><dt>拿零食来喂</dt><dd>整轮练习首次作答全对，奖励 1 份零食。点「喂小狗」消耗 1 份零食，精神力加 1 点，满值时仍可喂食。</dd></div></dl></section>
@@ -521,6 +524,90 @@ function render(focusMain = false) {
 
 const studyInterface = () => ['lesson','detail','word'].includes(page.name)
   || (page.name === 'record' && page.id === 'sentences');
+
+const puppyGestures = new WeakMap();
+let puppyDrag;
+
+function puppyGesture(pet) {
+  if (!puppyGestures.has(pet)) puppyGestures.set(pet, {angle:0, taps:0, lastTap:-Infinity});
+  return puppyGestures.get(pet);
+}
+
+function turnPuppy(pet, angle) {
+  pet.style.setProperty('--pup-turn', `${angle * 32}deg`);
+  pet.dataset.direction = angle > .45 ? 'right' : angle < -.45 ? 'left' : 'front';
+}
+
+function patPuppy(pet, event) {
+  const state = puppyGesture(pet);
+  if (event.detail && state.suppressClick) {
+    state.suppressClick = false;
+    return;
+  }
+  if (pet.classList.contains('rolling')) return;
+
+  const now = performance.now();
+  state.taps = now - state.lastTap <= 850 ? state.taps + 1 : 1;
+  state.lastTap = now;
+  clearTimeout(state.reaction);
+  state.angle = 0;
+  turnPuppy(pet, 0);
+  pet.classList.add('patted');
+  const rolling = state.taps === 4;
+  if (rolling) {
+    state.taps = 0;
+    pet.classList.add('rolling');
+  } else if (state.taps === 1 && pet.dataset.id === 'speaks') {
+    handleSpeech(petStatus().line);
+  }
+  state.reaction = setTimeout(() => pet.classList.remove('patted', 'rolling'), rolling ? 1500 : 1100);
+}
+
+app.addEventListener('pointerdown', event => {
+  const pet = event.target.closest('.puppy-stage');
+  if (!pet || !event.isPrimary || event.button !== 0) return;
+  const state = puppyGesture(pet);
+  state.suppressClick = false;
+  if (pet.classList.contains('rolling')) return;
+  puppyDrag = {pet, state, id:event.pointerId, x:event.clientX, angle:state.angle, moved:false};
+  pet.setPointerCapture(event.pointerId);
+});
+
+app.addEventListener('pointermove', event => {
+  const drag = puppyDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  const {pet, state} = drag;
+  const distance = event.clientX - drag.x;
+  if (!drag.moved && Math.abs(distance) < 8) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    state.taps = 0;
+    state.lastTap = -Infinity;
+    state.suppressClick = true;
+    clearTimeout(state.reaction);
+    pet.classList.remove('patted');
+    pet.classList.add('dragging');
+  }
+  const travel = Math.max(48, Math.min(120, pet.clientWidth * .24));
+  state.angle = Math.max(-1, Math.min(1, drag.angle + distance / travel));
+  turnPuppy(pet, state.angle);
+});
+
+function finishPuppyDrag(event) {
+  const drag = puppyDrag;
+  if (!drag || drag.id !== event.pointerId) return;
+  puppyDrag = undefined;
+  if (!drag.moved) return;
+  const {pet, state} = drag;
+  state.angle = event.type === 'pointerup' ? Math.round(state.angle) : drag.angle;
+  pet.classList.remove('dragging');
+  turnPuppy(pet, state.angle);
+}
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  app.addEventListener(type, finishPuppyDrag);
+}
+
 function handleSpeech(text) {
   if (activeClip) {
     activeClip.pause();
@@ -590,12 +677,7 @@ const actions = {
     home();
     toast(`当前使用 HSK ${levelName(level, false)}`);
   },
-  'pet-pat': () => {
-    const pet = app.querySelector('.puppy-stage');
-    pet.classList.remove('patted');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>pet.classList.add('patted')));
-    handleSpeech(petStatus().line);
-  },
+  'pet-pat': (_, control, event) => patPuppy(control, event),
   'go-feed': () => { checkinOpen=true; home(); },
   feed: () => {
     if (saved.snacks < 1) return;
@@ -678,7 +760,7 @@ document.addEventListener('click',event=>{
   const {action,id} = control.dataset;
   const originalPage = page;
   const insideDialog = dialog.contains(control);
-  actions[action]?.(id);
+  actions[action]?.(id, control, event);
   if (!insideDialog && !dialog.open && originalPage === page && !control.isConnected) {
     const controls = [...app.querySelectorAll('button[data-action]:enabled')].filter(button=>!button.closest('[inert]'));
     const replacement = controls.find(button=>button.dataset.action===action && button.dataset.id===id);

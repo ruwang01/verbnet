@@ -426,3 +426,187 @@
   .practice-question .game-hints { margin-block: 8px; }
   .practice-question .practice-option { min-height: 62px; padding-block: 7px; }
 }
+
+/* The reflection and bright edges carry through nested glass surfaces. */
+:root {
+  --paper: #e4efff;
+  --line: #6c9bc63b;
+  --glass-edge: #fffffff0;
+  --glass-reflection: linear-gradient(160deg, #ffffff80, #ffffff12 12%, transparent 40%);
+  --glass-surface: var(--glass-reflection), linear-gradient(145deg, #eafaff20, #edf8ff04 58%, #acccfa25);
+  --glass-inset: var(--glass-reflection), linear-gradient(145deg, #ebf9ff19, #e3f1ff06 55%, #b7d2fe23);
+  --glass-hover: var(--glass-reflection), linear-gradient(145deg, #ffffff6b, #eaf6ff19);
+  --glass-depth: inset 0 2px 2px #ffffffe8, inset 2px 0 3px #fff8,
+    inset -1px -3px 4px #2d6eac40, 0 1px 0 #5880ad56, 0 9px 24px #1a477b25;
+  --glass-depth-small: inset 0 1px 1px #fffe, inset -1px -2px 2px #4776a938,
+    0 1px 0 #6b8eb443, 0 3px 8px #254e881c;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 9% 12%, #a7c8fa 0%, transparent 52%),
+    radial-gradient(ellipse at 91% 18%, #a4e3df 0%, transparent 49%),
+    radial-gradient(ellipse at 84% 91%, #bdb5f6 0%, transparent 52%),
+    linear-gradient(153deg, transparent 24%, #fff7 35%, #fff9 40%, transparent 63%),
+    linear-gradient(122deg, #c5defe, #eff8ff 48%, #c3d3fb);
+  background-attachment: fixed;
+}
+
+.hero-stage, .hero-card, .feature, .mode, .cover-pet,
+.pet-panel, .sheet, .flash-face, .practice-mode, .animal-question, dialog {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-depth);
+}
+
+.hero-stage, .hero-card, .pet-panel, .sheet, .cover-pet, .cover-progress,
+.feature, .mode, .practice-mode, .animal-question, dialog {
+  -webkit-backdrop-filter: blur(9px) saturate(1.16);
+  backdrop-filter: blur(9px) saturate(1.16);
+}
+
+.hero-card { background: var(--glass-reflection), linear-gradient(145deg, #f9fdff60, #e0f2ff2e); }
+.face-back { background: var(--glass-reflection), linear-gradient(145deg, #f8fcff48, #edfbff1a 74%, #d4e5ff38); }
+
+.hero-caption, .hero-chips span, .cover-badges span, .pet-dialogue,
+.review-branch, .review-pair, .review-pair .review-phrase, .review-example,
+.collocation-card, .phrase, .list-row, .stack .list-row, .practice-model, .practice-sentence,
+.practice-option, .pair-tile, .pair-tile.zh, .sort-tile, .animal-grid, .practice-picture,
+.level, .outline, .soft, .icon-button, .flip-hint, .day, .college-mark,
+.glyph, .glyph.warm, .glyph.lilac, .practice-icon, .practice-icon.violet,
+.practice-icon.aqua, .practice-icon.orange {
+  background: var(--glass-inset);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-depth-small);
+}
+
+.pet-rules > div, .review-example, .pet-dialogue {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-inset);
+  box-shadow: var(--glass-depth-small);
+}
+
+.cover-progress {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  padding: clamp(14px, 2.5vw, 26px);
+  box-shadow: var(--glass-depth);
+}
+
+.feature:hover, .mode:hover, .outline:hover, .collocation-card:hover, .phrase:hover, .list-row:hover,
+.review-pair .review-phrase:is(:hover, :focus-visible), .practice-mode:hover:not(:disabled),
+.practice-option:hover:enabled {
+  background: var(--glass-hover);
+  border-color: #769dca99;
+}
+
+.primary {
+  background: linear-gradient(153deg, #378ae0, #0757b4 58%, #06468e);
+  border-color: #ffffff80;
+  box-shadow: inset 0 1px 0 #fff6, 0 5px 14px #0e54aa3b;
+}
+.primary:hover { background: linear-gradient(153deg, #2478ce, #054ea5 58%, #043b7a); }
+.nav-button[aria-current=page], .option[aria-pressed=true], .day[aria-pressed=true] { background: #b8d8fd88; }
+.option.ok, .sort-tile.sorted { background: #c9efdebb; }
+.pair-tile[aria-pressed=true] { background: #b8d8fdc2; }
+.pair-tile.mismatch, .option.bad { background: #ffdbd4bb; }
+.feedback { background: linear-gradient(145deg, #e9f6ffbd, #c8e2fd8c); }
+.feedback.wrong { background: linear-gradient(145deg, #fff3ecd9, #ffdbd496); }
+.treat-reward { background: linear-gradient(145deg, #fff7e7cc, #ffedc98c); }
+.sort-board { background: var(--glass-inset); }
+.animal-tile {
+  background: var(--glass-reflection), var(--tile-tint, #ffffff28);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-depth-small);
+}
+.animal-0 { --tile-tint: #fff0cf6b; }
+.animal-1 { --tile-tint: #e7d8ff75; }
+.animal-2 { --tile-tint: #ddf7ff75; }
+.animal-3 { --tile-tint: #ffdbc975; }
+.animal-4 { --tile-tint: #cef0db75; }
+.animal-empty { background: #c0d7f259; }
+
+.bottom, .college-footer {
+  background: var(--glass-reflection), linear-gradient(115deg, #ffffff47, #e7efff14);
+  border-top: 1px solid var(--glass-edge);
+  box-shadow: 0 -6px 22px #294f7b12;
+  -webkit-backdrop-filter: blur(18px) saturate(1.16);
+  backdrop-filter: blur(18px) saturate(1.16);
+}
+.college-footer-inner > span { color: var(--muted); }
+dialog { background: var(--glass-reflection), linear-gradient(145deg, #eff7ffc7, #d7e9ff99); }
+dialog::backdrop { background: #1b386764; }
+
+/* Pointer gestures change the whole pose, independently of the idle and feeding states. */
+.puppy-stage, .pet-panel .puppy-stage {
+  --puppy-wash: #8dbcf080;
+  background:
+    linear-gradient(143deg, #ffffffe0 0%, #ffffff36 29%, transparent 30%, #f7fcff30 76%),
+    radial-gradient(ellipse at 51% 59%, #fafdff79, var(--puppy-wash));
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-depth);
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.puppy-stage.hungry { --puppy-wash: #f0c99c80; }
+.pet-panel .puppy-stage.empty { --puppy-wash: #a4b4d080; }
+.puppy-stage.dragging { cursor: grabbing; }
+.puppy-stage.rolling { cursor: default; }
+.puppy-stage:focus-visible { outline-offset: -4px; }
+.puppy-stage .hero-caption { z-index: 2; top: 10px; bottom: auto; left: 10px; pointer-events: none; }
+.pet-panel .puppy-stage .hero-caption { font-size: clamp(.64rem, 1.3vw, .8rem); padding: 3px 7px; }
+.puppy-stage.dragging > .pup {
+  rotate: y var(--pup-turn, 0deg);
+  animation-play-state: paused;
+}
+.pup-reaction {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  translate: -50% 0;
+  width: min(69%, 20.3125rem);
+  height: 81%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 9px 13px #19417d28);
+  transition: opacity 100ms ease;
+}
+.pet-panel .pup-reaction { width: 82%; height: 83%; bottom: 7%; }
+.puppy-stage:is([data-direction="left"], [data-direction="right"], .patted, .rolling) > .pup { opacity: 0; }
+.puppy-stage:is([data-direction="left"], [data-direction="right"]) > .pup-side { opacity: 1; }
+.puppy-stage[data-direction="right"] > .pup-side { scale: -1 1; }
+.puppy-stage.patted > .pup-smile { opacity: 1; }
+.puppy-stage:is(.patted, .rolling) .puppy-rest { display: none; }
+.puppy-stage.rolling > .pup-smile { animation: pup-roll-smile 1450ms ease both; }
+.puppy-stage.rolling > .pup-roll { animation: pup-roll-belly 1450ms ease-in-out both; transform-origin: 50% 73%; }
+
+@keyframes pup-roll-smile {
+  0% { opacity: 1; transform: none; }
+  19% { opacity: 0; transform: translate(-12%, 12%) rotate(-39deg); }
+  81% { opacity: 0; transform: translate(12%, 12%) rotate(40deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes pup-roll-belly {
+  0%, 100% { opacity: 0; }
+  14% { opacity: 0; transform: translate(-20%, 5%) rotate(26deg) scale(.93); }
+  30% { opacity: 1; transform: translate(-15%, 0) rotate(13deg); }
+  52% { opacity: 1; transform: translate(0, 3%) rotate(-12deg); }
+  67% { opacity: 1; transform: translate(14%, 0) rotate(9deg); }
+  85% { opacity: 0; transform: translate(21%, 4%) rotate(-28deg) scale(.94); }
+}
+
+@media (max-width: 590px) {
+  .hero-stage .pup-reaction { width: min(65%, 205px); }
+  .pet-panel .puppy-stage .hero-caption { top: 6px; left: 50%; translate: -50% 0; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puppy-stage.rolling > .pup-reaction { animation: none; }
+  .puppy-stage.rolling > .pup-smile { opacity: 0; }
+  .puppy-stage.rolling > .pup-roll { opacity: 1; }
+}
