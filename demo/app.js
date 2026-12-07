@@ -42,6 +42,7 @@ let page = {name:'cover'};
 let historyStack = [];
 let lesson;
 let game;
+let modeSidebarOpen = true;
 let checkinOpen = false;
 let audioTimer;
 let activeClip;
@@ -115,9 +116,19 @@ function home() {
   render(true);
 }
 
+function modeOf(screen = page) {
+  if (screen.name === 'lesson') return screen.lesson.mode;
+  if (screen.name === 'practice' || screen.name === 'game') return 'practice';
+  return screen.activity;
+}
+
+function isRecordsScreen() {
+  return page.name === 'records' || page.name === 'record' || page.fromRecords;
+}
+
 function button(text, action, options = {}) {
-  const {className = 'button', id, pressed, disabled, label} = options;
-  return `<button type="button" class="${className}" data-action="${safe(action)}"${id === undefined ? '' : ` data-id="${safe(id)}"`}${pressed === undefined ? '' : ` aria-pressed="${Boolean(pressed)}"`}${disabled ? ' disabled' : ''}${label ? ` aria-label="${safe(label)}"` : ''}>${text}</button>`;
+  const {className = 'button', id, pressed, disabled, label, describedBy} = options;
+  return `<button type="button" class="${className}" data-action="${safe(action)}"${id === undefined ? '' : ` data-id="${safe(id)}"`}${pressed === undefined ? '' : ` aria-pressed="${Boolean(pressed)}"`}${disabled ? ' disabled' : ''}${label ? ` aria-label="${safe(label)}"` : ''}${describedBy ? ` aria-describedby="${safe(describedBy)}"` : ''}>${text}</button>`;
 }
 const outline = (text, action, id) => button(text, action, {className:'button outline', id});
 const primary = (text, action, disabled = false) => button(text, action, {className:'button primary', disabled});
@@ -158,7 +169,8 @@ function puppy(state, speaks = false) {
   ).join('');
   const body = `<span class="puppy-spark a" aria-hidden="true">✦</span><span class="puppy-spark b" aria-hidden="true">✧</span>${pose==='hungry'?'<span class="puppy-tummy" aria-hidden="true">咕噜…</span>':''}<span class="puppy-rest" aria-hidden="true">z<span>z</span></span><span class="puppy-shadow" aria-hidden="true"></span>${sprite}${reactions}<span class="hero-caption" aria-hidden="true">拖动旋转 · 双击复位</span>`;
   const label = `虚拟小狗，${title}。向任意方向拖动或按方向键旋转，单击微笑，双击回到正面，连续点击四次打滚。`;
-  return button(body,'pet-pat',{className:`puppy-stage ${pose}`,id:speaks?'speaks':'cover',label});
+  return button(body,'pet-pat',{className:`puppy-stage ${pose}`,id:speaks?'speaks':'cover',
+    label,describedBy:speaks?'pet-dialogue':undefined});
 }
 function collegeLink() {
   const logo = assets.collegeLogo ?? `${COLLEGE_HOME}Content/web/images/logo.png`;
@@ -168,6 +180,48 @@ function collegeFooter() {
   return `<footer class="college-footer"><div class="wrap college-footer-inner">${collegeLink()}<span>© 2026</span></div></footer>`;
 }
 const openBookIcon = '<span class="book-icon"></span>';
+const modeLinks = [
+  ['learn','学习','Learn',openBookIcon],
+  ['review','复习','Review','↻'],
+  ['practice','练习','Practice','◇'],
+];
+
+function sidebarLabel(english, open) {
+  return english ? (open ? 'Hide mode sidebar' : 'Show mode sidebar') : (open ? '收起模式侧栏' : '展开模式侧栏');
+}
+
+function modeLayout(body, current, english) {
+  const title = english ? 'Modes' : '学习模式';
+  const buttons = modeLinks.map(([id, chinese, translated, icon]) =>
+    `<button type="button" class="mode-link" data-action="switch-mode" data-id="${id}"${id===current?' aria-current="page"':''}><span class="mode-link-icon" aria-hidden="true">${icon}</span>${english?translated:chinese}</button>`
+  ).join('');
+  return `<div class="mode-layout${modeSidebarOpen?'':' sidebar-closed'}"><aside class="mode-sidebar"${english?' lang="en"':''}>
+    <div class="mode-sidebar-inner"><div class="mode-sidebar-top"><span class="mode-sidebar-title" aria-hidden="true">${title}</span>
+    <button type="button" class="mode-sidebar-toggle" data-action="toggle-mode-sidebar" aria-controls="mode-sidebar-links" aria-expanded="${modeSidebarOpen}" aria-label="${sidebarLabel(english,modeSidebarOpen)}"><span class="mode-sidebar-icon" aria-hidden="true"></span></button></div>
+    <nav class="mode-sidebar-links" id="mode-sidebar-links" aria-label="${title}"${modeSidebarOpen?'':' hidden'}>${buttons}</nav></div>
+  </aside><div class="mode-content">${body}</div></div>`;
+}
+
+function toggleModeSidebar(control) {
+  modeSidebarOpen = !modeSidebarOpen;
+  const links = app.querySelector('#mode-sidebar-links');
+  const layout = control.closest('.mode-layout');
+  links.hidden = !modeSidebarOpen;
+  layout.classList.toggle('sidebar-closed', !modeSidebarOpen);
+  control.setAttribute('aria-expanded', String(modeSidebarOpen));
+  control.setAttribute('aria-label', sidebarLabel(reviewInterface(),modeSidebarOpen));
+}
+
+function switchMode(mode) {
+  if (modeOf() === mode) return;
+  const recent = historyStack.findLast(screen =>
+    ['lesson','practice','game'].includes(screen.name) && modeOf(screen) === mode);
+  if (recent?.lesson && recent.lesson.index < recent.lesson.ids.length) go('lesson',{lesson:recent.lesson});
+  else if (recent?.game && !recent.game.done) go('game',{game:recent.game});
+  else if (mode === 'practice') go('practice');
+  else beginLesson(mode);
+}
+
 function miniFeature(title, symbol, description, action, variant = '', className = 'feature') {
   return button(`<span class="glyph ${variant}" aria-hidden="true">${symbol}</span><span><strong>${title}</strong><p>${description}</p></span>`, action, {className});
 }
@@ -194,9 +248,9 @@ function homeView() {
   const sign = signed && checkinOpen ? outline('查看签到记录','checkins') : primary(signed ? '看小狗状态' : '签到 · +1 精神力','sign');
   const pouch = `<div class="treat-pouch"><span class="treat-biscuit" aria-hidden="true"></span><span>零食 ${saved.snacks} 份</span>${saved.snacks ? button('喂小狗','feed',{className:'button feed-button'}) : '<small>全对一轮可获得</small>'}</div>`;
   return `<div class="home-content"><div class="home-copy"><h1>今天学个动词吧</h1><p>${todayName()}</p></div><section class="pet-panel">
-    <div class="pet-text"><h2>${state.title}</h2>${checkinOpen ? meter(saved.energy) : ''}<p class="pet-dialogue">${state.line}</p>
+    <div class="pet-text"><h2>${state.title}</h2>${checkinOpen ? meter(saved.energy) : ''}
     ${sign}${pouch}</div>
-    ${puppy(state,true)}</section>
+    <div class="pet-stage-shell ${state.pose}">${puppy(state,true)}<p class="pet-dialogue" id="pet-dialogue">${safe(state.line)}</p></div></section>
     <div class="mode-grid">${miniFeature('学习',openBookIcon,available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div></div>`;
 }
 
@@ -509,14 +563,18 @@ function render(focusMain = false) {
   const cardOpen = page.name === 'lesson' && lesson.index < lesson.ids.length;
   app.className = cardOpen ? 'card-screen' : page.name === 'cover' ? '' :
     page.name === 'home' ? 'flow-screen home-screen' : 'flow-screen';
+  if (isRecordsScreen()) app.classList.add('records-screen');
   if (page.name === 'cover') app.innerHTML = coverView();
   else {
     const english = reviewInterface();
     const chromeLang = english ? ' lang="en"' : '';
     const views = {home:homeView,lesson:lessonView,detail:detailView,word:wordView,practice:practiceMenu,game:gameView,records:recordsView,record:recordView,checkins:calendarView,library:libraryView};
     const nav = (label,sign,action,isCurrent)=>`<button type="button" class="nav-button" data-action="${action}"${isCurrent?' aria-current="page"':''}><b aria-hidden="true">${sign}</b>${label}</button>`;
+    const currentMode = modeOf();
+    const view = views[page.name]();
+    const body = currentMode ? modeLayout(view,currentMode,english) : view;
     app.innerHTML = `<header class="shell app-head"${chromeLang}>${button(`HSK ${levelName(activeLevel, english)} ⌄`,'level',{className:'level',label:english?'Choose an HSK level':'选择 HSK 等级'})}<div class="app-head-links">${page.name==='home'?'':button(english?'Learning home':'学习首页','home',{className:'app-home-link',label:english?'Return to learning home':'返回学习首页'})}${brand()}</div></header>
-      <main class="shell workspace" id="main" tabindex="-1">${views[page.name]()}${page.name === 'home' ? `<footer class="app-credit">${collegeLink()}<span>© 2026</span></footer>` : ''}</main><nav class="bottom"${chromeLang} aria-label="${english?'Personal tools':'个人功能'}"><div class="bottom-inner">${nav(english?'Invite friends':'邀请朋友','♧','invite',false)}${nav(english?'My learning':'我的学习','▤','records',['records','record'].includes(page.name))}${nav(english?'Check-ins':'我的签到','◷','checkins',page.name==='checkins')}</div></nav>`;
+      <main class="shell workspace${currentMode?' mode-workspace':''}" id="main" tabindex="-1">${body}${page.name === 'home' ? `<footer class="app-credit">${collegeLink()}<span>© 2026</span></footer>` : ''}</main><nav class="bottom"${chromeLang} aria-label="${english?'Personal tools':'个人功能'}"><div class="bottom-inner">${nav(english?'Invite friends':'邀请朋友','♧','invite',false)}${nav(english?'My learning':'我的学习','▤','records',isRecordsScreen())}${nav(english?'Check-ins':'我的签到','◷','checkins',page.name==='checkins')}</div></nav>`;
     if (page.name === 'checkins') drawEnergy();
     if (page.name === 'game') drawPracticePicture();
   }
@@ -751,6 +809,8 @@ const actions = {
   },
   'start-learn': () => beginLesson('learn'),
   'start-review': () => beginLesson('review'),
+  'toggle-mode-sidebar': (_,control) => toggleModeSidebar(control),
+  'switch-mode': switchMode,
   'preview-review': () => {
     const word = ['吃','点','收到','倒'][activeLevel - 1];
     const words = levelEntries();
@@ -772,9 +832,9 @@ const actions = {
       const copy = app.querySelector('.face-back .flash-copy');
       if (copy) page.cardReturn = {id, scrollTop:copy.scrollTop};
     }
-    go('detail',{id});
+    go('detail',{id, activity:modeOf(), fromRecords:isRecordsScreen()});
   },
-  word: id => go('word',{id}),
+  word: id => go('word',{id, activity:modeOf(), fromRecords:isRecordsScreen()}),
   records: () => { if (page.name !== 'records') go('records'); },
   record: id => go('record',{id}),
   'favorite-word': id => toggleSaved('favoriteWords',id),
