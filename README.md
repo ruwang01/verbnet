@@ -1,9 +1,9 @@
 # verbnet
 
-北京师范大学国际中文教育学院的汉语动词学习演示。包括 HSK 一至三级词卡、复习词网、各级八类练习和互动小狗。
+北京师范大学国际中文教育学院的汉语动词学习演示。包括 HSK 一至四级词卡、复习词网、各级八类练习和互动小狗。
 
 - [打开 verbnet](https://ruwang01.github.io/verbnet/)
-- 在 `demo/` 中维护页面、练习和语音生成代码，在 `outputs/` 下的三份 HSK 动词语义网络 JSON 中维护教学数据。
+- 在 `demo/` 中维护页面、练习和语音生成代码，在 `outputs/` 下的四份 HSK 动词语义网络 JSON 中维护教学数据。
 
 一级的 470 条语音由 [OmniVoice](https://github.com/k2-fsa/OmniVoice) 预先合成，存放在 `demo/audio/omnivoice-level-one.zip`。互动小狗的 7 条 OmniVoice 童声台词存放在 `demo/audio/omnivoice-puppy.zip`。GitHub Pages 构建时按原文匹配音频并嵌入网页，保留词卡审核通过的原文件。OmniVoice 的预训练权重采用 [CC BY-NC 许可](https://huggingface.co/k2-fsa/OmniVoice#license)，此站的音频供非商业教学演示。
 

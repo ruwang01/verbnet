@@ -89,7 +89,7 @@ for placeholder, text in parts.items():
     assert template.count(placeholder) == 1
     template = template.replace(placeholder, text)
 
-path = args.output or output / '词语搭档-HSK一至三级Demo.html'
+path = args.output or output / '词语搭档-HSK一至四级Demo.html'
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(template, encoding='utf-8')
 print(f'{path.name} · {path.stat().st_size:,} bytes · {len(audio)} embedded audio clips')

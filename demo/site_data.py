@@ -11,8 +11,9 @@ WORD_FILES = (
     ROOT / 'outputs' / 'HSK一级动词语义网络.json',
     ROOT / 'outputs' / 'HSK二级动词语义网络.json',
     ROOT / 'outputs' / 'HSK三级动词语义网络.json',
+    ROOT / 'outputs' / 'HSK四级动词语义网络.json',
 )
-PRACTICE_FILES = ('practice-content.js', 'practice-level-two.js', 'practice-level-three.js')
+PRACTICE_FILES = ('practice-content.js', 'practice-level-two.js', 'practice-level-three.js', 'practice-level-four.js')
 
 
 def word_data():

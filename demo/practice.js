@@ -4,6 +4,7 @@ const practiceBanks = {
   1: {questions:practiceQuestions, glosses:practiceGlosses, pairBank, animalQuestions},
   2: levelTwoPractice,
   3: levelThreePractice,
+  4: levelFourPractice,
 };
 const practiceData = () => practiceBanks[activeLevel];
 const hasSpeech = () => ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window)
