@@ -432,6 +432,7 @@
   --paper: #e4efff;
   --muted: #344f75;
   --line: #6c9bc63b;
+  --backdrop-blue: #accdf9;
   --glass-edge: #fffffff0;
   --glass-reflection: linear-gradient(160deg, #ffffff80, #ffffff12 12%, transparent 40%);
   --glass-surface: var(--glass-reflection), linear-gradient(145deg, #f2faffad, #edf6ff80 58%, #d6e6ff9c);
@@ -449,9 +450,9 @@ body {
   min-height: 100vh;
   background:
     linear-gradient(145deg, transparent 23%, #ffffff54 38%, #ffffff85 43%, transparent 61%),
-    radial-gradient(ellipse at 5% 10%, #accdf9, transparent 56%),
+    radial-gradient(ellipse at 5% 10%, var(--backdrop-blue) 12%, transparent 56%),
+    radial-gradient(ellipse at 95% 90%, var(--backdrop-blue) 12%, transparent 56%),
     radial-gradient(ellipse at 97% 6%, #c4edff, transparent 52%),
-    radial-gradient(ellipse 82% 72% at 102% 105%, #182e58, #344c86 24%, #5573b794 44%, transparent 80%),
     radial-gradient(ellipse 86% 73% at 62% 104%, #5264b6a6, transparent 80%),
     linear-gradient(122deg, #c9dffc, #fff 48%, #e2f2ff 72%, #cddfff);
   background-attachment: fixed;
