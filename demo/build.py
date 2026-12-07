@@ -1,7 +1,9 @@
 import base64
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 from site_data import PRACTICE_FILES, utterances, word_data
 
@@ -35,19 +37,42 @@ assets = {
     'puppyRoll': embedded_image('puppy-roll.webp', 'image/webp'),
     'collegeLogo': embedded_image('bnu-college-logo.png', 'image/png'),
 }
+
+
+def embedded_audio(data, mime):
+    return f'data:{mime};base64,' + base64.b64encode(data).decode('ascii')
+
+
+def packaged_audio(pack):
+    audio = {}
+    formats = {'.m4a': 'audio/mp4', '.mp3': 'audio/mpeg'}
+    with ZipFile(pack) as archive:
+        index = json.loads(archive.read('manifest.json'))['clips']
+        for text, clip in index.items():
+            data = archive.read(clip['file'])
+            if sha256(data).hexdigest() != clip['sha256']:
+                raise ValueError(f'Audio checksum mismatch for {text!r}.')
+            audio[text] = embedded_audio(data, formats[Path(clip['file']).suffix])
+    return audio
+
+
 audio = {}
 if args.audio_pack:
-    index = json.loads((args.audio_pack/'manifest.json').read_text(encoding='utf-8'))
+    index = json.loads((args.audio_pack / 'manifest.json').read_text(encoding='utf-8'))
     for text, filename in index.items():
-        clip = args.audio_pack/filename
+        clip = args.audio_pack / filename
         if clip.is_file():
-            audio[text] = 'data:audio/mp4;base64,' + base64.b64encode(clip.read_bytes()).decode('ascii')
-    if args.require_complete_audio:
-        expected = set(utterances(words['entries']))
-        if missing := expected - audio.keys():
-            parser.error(f'{len(missing)} of {len(expected)} required clips are missing.')
-elif args.require_complete_audio:
-    parser.error('--require-complete-audio requires --audio-pack')
+            audio[text] = embedded_audio(clip.read_bytes(), 'audio/mp4')
+
+omnivoice_pack = source / 'audio' / 'omnivoice-level-one.zip'
+if omnivoice_pack.is_file():
+    audio.update(packaged_audio(omnivoice_pack))
+
+if args.require_complete_audio:
+    expected = set(utterances(words['entries']))
+    if missing := expected - audio.keys():
+        parser.error(f'{len(missing)} of {len(expected)} required clips are missing.')
+
 template = (source / 'index.html').read_text(encoding='utf-8')
 parts = {
     '/* DEMO_STYLES */': (source / 'styles.css').read_text(encoding='utf-8'),
