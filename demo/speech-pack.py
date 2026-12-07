@@ -100,7 +100,7 @@ def main():
         texts = ['没有' if text == '没（有）' else text for text in names]
         params = ChatTTS.Chat.InferCodeParams(spk_emb=speaker, show_tqdm=False, manual_seed=2026, max_new_token=384)
         with torch.inference_mode():
-            wavs = chat.infer(texts, lang='zh', skip_refine_text=True, params_infer_code=params)
+            wavs = chat.infer(texts, lang='zh', skip_refine_text=True, split_text=False, params_infer_code=params)
         if len(wavs) != len(names):
             raise ValueError(f'ChatTTS returned {len(wavs)} waveforms for {len(names)} texts.')
         for text, wav in zip(names,wavs):
