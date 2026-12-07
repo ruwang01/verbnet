@@ -53,10 +53,7 @@ def encode_clip(samples, target):
             output.setsampwidth(2)
             output.setframerate(SAMPLE_RATE)
             output.writeframes(samples.tobytes())
-        if shutil.which('ffmpeg'):
-            command = ['ffmpeg','-nostdin','-loglevel','error','-i',str(raw),'-c:a','aac','-b:a','40000','-movflags','+faststart',str(encoded)]
-        else:
-            command = ['afconvert','-f','m4af','-d','aac','-b','40000',str(raw),str(encoded)]
+        command = ['ffmpeg','-nostdin','-loglevel','error','-i',str(raw),'-c:a','aac','-b:a','40000','-movflags','+faststart',str(encoded)]
         subprocess.run(command, check=True)
         encoded.replace(target)
 
@@ -71,8 +68,8 @@ def main():
     args = parser.parse_args()
     if min(args.batch_size,args.threads) < 1 or (args.limit is not None and args.limit < 1):
         parser.error('Batch size, threads and limit must be positive.')
-    if not (shutil.which('ffmpeg') or shutil.which('afconvert')):
-        parser.error('An AAC encoder is required: ffmpeg or macOS afconvert.')
+    if not shutil.which('ffmpeg'):
+        parser.error('FFmpeg is required to encode AAC audio.')
     args.output.mkdir(parents=True, exist_ok=True)
     args.model_cache.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault('HF_HOME', str(args.model_cache.resolve()))
