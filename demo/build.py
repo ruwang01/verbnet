@@ -65,9 +65,10 @@ if args.audio_pack:
         if clip.is_file():
             audio[text] = embedded_audio(clip.read_bytes(), 'audio/mp4')
 
-omnivoice_pack = source / 'audio' / 'omnivoice-level-one.zip'
-if omnivoice_pack.is_file():
-    audio.update(packaged_audio(omnivoice_pack))
+for pack_name in ('omnivoice-level-one.zip', 'omnivoice-puppy.zip'):
+    pack = source / 'audio' / pack_name
+    if pack.is_file():
+        audio.update(packaged_audio(pack))
 
 if args.require_complete_audio:
     expected = set(utterances(words['entries']))
