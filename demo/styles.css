@@ -558,10 +558,13 @@ dialog::backdrop { background: #1b386764; }
 .puppy-stage:focus-visible { outline-offset: -4px; }
 .puppy-stage .hero-caption { z-index: 2; top: 10px; bottom: auto; left: 10px; pointer-events: none; }
 .pet-panel .puppy-stage .hero-caption { font-size: clamp(.64rem, 1.3vw, .8rem); padding: 3px 7px; }
-.puppy-stage.dragging > .pup {
+.puppy-stage > .pup { touch-action: none; }
+.puppy-stage[data-direction] > .pup,
+.puppy-stage[data-direction] > .pup-side {
+  translate: calc(-50% + var(--pup-shift, 0%)) 0;
   rotate: y var(--pup-turn, 0deg);
-  animation-play-state: paused;
 }
+.puppy-stage.dragging > .pup { animation-play-state: paused; }
 .pup-reaction {
   position: absolute;
   left: 50%;
@@ -578,7 +581,11 @@ dialog::backdrop { background: #1b386764; }
 }
 .pet-panel .pup-reaction { width: 82%; height: 83%; bottom: 7%; }
 .puppy-stage:is([data-direction="left"], [data-direction="right"], .patted, .rolling) > .pup { opacity: 0; }
-.puppy-stage:is([data-direction="left"], [data-direction="right"]) > .pup-side { opacity: 1; }
+.puppy-stage:is([data-direction="left"], [data-direction="right"]) > .pup-side {
+  opacity: 1;
+  pointer-events: auto;
+  touch-action: none;
+}
 .puppy-stage[data-direction="right"] > .pup-side { scale: -1 1; }
 .puppy-stage.patted > .pup-smile { opacity: 1; }
 .puppy-stage:is(.patted, .rolling) .puppy-rest { display: none; }

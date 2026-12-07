@@ -534,8 +534,11 @@ function puppyGesture(pet) {
 }
 
 function turnPuppy(pet, angle) {
-  pet.style.setProperty('--pup-turn', `${angle * 32}deg`);
-  pet.dataset.direction = angle > .45 ? 'right' : angle < -.45 ? 'left' : 'front';
+  const direction = angle >= .28 ? 'right' : angle <= -.28 ? 'left' : 'front';
+  const tilt = direction === 'front' ? angle * 75 : (angle - Math.sign(angle)) * 38;
+  pet.style.setProperty('--pup-turn', `${tilt}deg`);
+  pet.style.setProperty('--pup-shift', `${angle * 9}%`);
+  pet.dataset.direction = direction;
 }
 
 function patPuppy(pet, event) {
@@ -578,7 +581,7 @@ app.addEventListener('pointermove', event => {
   if (!drag || drag.id !== event.pointerId) return;
   const {pet, state} = drag;
   const distance = event.clientX - drag.x;
-  if (!drag.moved && Math.abs(distance) < 8) return;
+  if (!drag.moved && Math.abs(distance) < 5) return;
   if (!drag.moved) {
     drag.moved = true;
     state.taps = 0;
@@ -588,8 +591,7 @@ app.addEventListener('pointermove', event => {
     pet.classList.remove('patted');
     pet.classList.add('dragging');
   }
-  const travel = Math.max(48, Math.min(120, pet.clientWidth * .24));
-  state.angle = Math.max(-1, Math.min(1, drag.angle + distance / travel));
+  state.angle = Math.max(-1, Math.min(1, drag.angle + distance / 32));
   turnPuppy(pet, state.angle);
 });
 
@@ -599,7 +601,7 @@ function finishPuppyDrag(event) {
   puppyDrag = undefined;
   if (!drag.moved) return;
   const {pet, state} = drag;
-  state.angle = event.type === 'pointerup' ? Math.round(state.angle) : drag.angle;
+  if (event.type !== 'pointerup') state.angle = drag.angle;
   pet.classList.remove('dragging');
   turnPuppy(pet, state.angle);
 }
