@@ -75,11 +75,11 @@
   .mode-grid { gap: clamp(11px, .8vw, 18px); }
 }
 
-/* The activity hub follows the window independently of the narrower study pages. */
+/* Portrait keeps the mobile margins; landscape uses the shared activity width below. */
 .home-screen {
   --app-width: calc(68vw + 190px);
   --home-gutter: clamp(16px, 3.75vw, 54px);
-  --home-pet-height: clamp(158px, min(25vh, 30vw), 315px);
+  --home-pet-height: clamp(174px, min(27.5vh, 33vw), 347px);
 }
 
 .home-screen .shell,
@@ -322,4 +322,43 @@
   .home-content { gap: 9px; }
   .home-screen .home-copy h1 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); }
   .home-screen .pet-panel { padding-block: 14px; }
+}
+
+
+/* Keep the same horizontal edges from the puppy hub into each activity. */
+@media (orientation: landscape) {
+  .flow-screen, .card-screen {
+    --activity-gutter: clamp(16px, 1.6vw, 44px);
+    --activity-width: min(calc(81.6vw + 228px), calc(100% - 2 * var(--activity-gutter)));
+  }
+
+  .flow-screen .shell, .card-screen .shell,
+  .flow-screen .bottom-inner, .card-screen .bottom-inner { width: var(--activity-width); }
+
+  .home-screen { --home-pet-height: clamp(192px, min(31vh, 37vw), 390px); }
+  .home-screen .pet-panel {
+    min-height: calc(var(--home-pet-height) + clamp(36px, 8.4vh, 84px));
+    padding-block: clamp(16px, 3.8vh, 35px);
+  }
+  .home-screen .pet-panel .puppy-stage .pup-sprite {
+    width: min(74%, calc(.9 * var(--home-pet-height)));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 770px) {
+  .home-screen .app-head { min-height: clamp(54px, 8vh, 64px); }
+  .flow-screen.home-screen .workspace { gap: 12px; padding-top: 10px; }
+  .home-content { gap: clamp(9px, 1.7vh, 14px); }
+  .home-screen .pet-panel { padding-block: clamp(14px, 2.8vh, 22px); }
+}
+
+@media (orientation: portrait) {
+  .flow-screen .shell, .card-screen .shell,
+  .flow-screen .bottom-inner, .card-screen .bottom-inner { max-width: 480px; }
+}
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .home-screen .app-head { min-height: 52px; }
+  .flow-screen.home-screen .workspace { gap: 7px; padding-top: 5px; }
+  .home-content { gap: 7px; }
 }
