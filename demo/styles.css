@@ -74,3 +74,160 @@
   .pet-panel { gap: clamp(20px, 1.4vw, 30px); }
   .mode-grid { gap: clamp(11px, .8vw, 18px); }
 }
+
+/* The activity hub follows the window independently of the narrower study pages. */
+.home-screen {
+  --app-width: calc(68vw + 190px);
+  --home-gutter: clamp(16px, 3.75vw, 54px);
+  --home-pet-height: clamp(158px, min(25vh, 30vw), 315px);
+}
+
+.home-screen .shell,
+.home-screen .bottom-inner {
+  width: min(var(--app-width), calc(100% - 2 * var(--home-gutter)));
+}
+
+.home-screen .workspace { padding-top: clamp(8px, 1.7vh, 24px); }
+.home-screen .pet-panel { min-height: 0; gap: clamp(10px, 2vw, 32px); }
+.home-screen .puppy-stage { height: var(--home-pet-height); }
+.home-screen .puppy-stage .pup-sprite { max-height: 86%; }
+.home-screen .mode-grid { gap: clamp(6px, 1vw, 18px); }
+
+.card-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.card-screen .app-head { min-height: clamp(52px, 7.5vh, 76px); }
+.card-screen .workspace { min-height: 0; margin-block: 0; padding-block: clamp(4px, 1.15vh, 14px); }
+.card-screen .bottom { position: static; }
+.card-screen .nav-button { min-height: clamp(44px, 7vh, 65px); }
+
+.lesson-frame {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: clamp(5px, 1vh, 12px);
+  height: 100%;
+}
+
+.lesson-heading { display: flex; align-items: baseline; gap: clamp(8px, 2vw, 20px); }
+.lesson-heading .back { flex: 0 0 auto; padding: 0; }
+.lesson-heading .screen-title { min-width: 0; margin: 0; }
+.lesson-heading h1 { font-size: clamp(1.35rem, min(3.7vw, 5.2vh), 2.35rem); }
+.lesson-heading p { margin-top: 1px; font-size: .86rem; }
+.lesson-frame .bar, .lesson-frame .flashcard, .lesson-frame .lesson-actions { margin: 0; }
+
+.lesson-frame .flashcard { min-width: 0; min-height: 0; }
+.lesson-frame .flash-stage { height: 100%; grid-template-rows: minmax(0, 1fr); }
+.lesson-frame .flash-face { display: grid; grid-template-rows: minmax(0, 1fr); min-width: 0; min-height: 0; overflow: hidden; }
+.lesson-frame .flip-zone { z-index: 0; }
+.lesson-frame .flash-copy {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(9px, 1.8vh, 22px) clamp(10px, 2.5vw, 25px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior-y: contain;
+  pointer-events: auto;
+  scrollbar-width: thin;
+}
+.lesson-frame .face-front .flash-copy { min-height: 0; align-content: safe center; padding-bottom: 40px; }
+.lesson-frame .face-front h2 { font-size: clamp(2rem, min(10vw, 15vh), 5.4rem); }
+.lesson-frame .face-back .flash-copy { padding-bottom: clamp(9px, 1.8vh, 22px); }
+.lesson-frame .lesson-actions .button { padding-block: 7px; min-height: 40px; }
+
+.lesson-frame .flashcard:not(.review-flashcard) .face-back .flash-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+.lesson-frame .flashcard:not(.review-flashcard) .face-back .flash-copy > * { flex: 0 0 auto; }
+
+
+/* Keep the controls beside the word and give both languages room to wrap. */
+.learn-toolbar, .review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.learn-toolbar .study-hints, .review-toolbar .study-hints { margin: 0 0 0 auto; }
+.learn-toolbar .card-face-label { font-size: 1.12rem; }
+.lesson-frame .card-meaning { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
+.lesson-frame .card-meaning strong { font-size: clamp(1rem, 2.1vw, 1.27rem); }
+.lesson-frame .learn-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px 13px;
+}
+.learn-card-body .card-example { margin: 0; padding: 0; }
+.lesson-frame .review-example .row,
+.lesson-frame .card-example .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.learn-card-body .collocation-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.75rem), 1fr));
+}
+.learn-card-body .collocation-card { min-height: 0; }
+
+@media (min-width: 700px) {
+  .lesson-frame .face-back .flash-copy { max-width: calc(var(--study-width) + 5rem); }
+  .lesson-frame .review-flashcard .face-back .flash-copy { max-width: var(--review-width); }
+  .lesson-frame .learn-card-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (min-width: 360px) and (max-width: 590px) {
+  .lesson-frame .review-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+
+@media (max-height: 800px) {
+  .lesson-frame .study-hints .button { min-height: 30px; padding: 4px 8px; }
+  .lesson-frame .group-head { margin: 5px 0 3px; }
+  .learn-card-body .collocation-grid { margin-top: 4px; gap: 6px; }
+  .learn-card-body .collocation-card { padding: 6px 7px; gap: 3px; }
+  .lesson-frame .card-more { margin-top: 7px; padding-top: 7px; }
+  .lesson-frame .card-more .button { min-height: 30px; padding: 4px 8px; }
+  .lesson-frame .review-branches { margin-top: 7px; }
+  .lesson-frame .review-branch { padding: 7px; }
+  .lesson-frame .review-hub { display: inline-flex; align-items: baseline; gap: 7px; padding: 5px 11px; min-width: 0; }
+  .lesson-frame .review-pair .review-phrase, .lesson-frame .review-example { padding: 5px 7px; }
+  .lesson-frame .review-example strong { line-height: 1.3; }
+  .lesson-frame .review-example p[lang] { line-height: 1.28; }
+  .lesson-frame .review-pairs { margin-top: 5px; gap: 5px; }
+}
+
+@media (max-width: 590px) and (max-height: 800px) {
+  .card-screen .nav-button { line-height: 1.18; }
+  .lesson-frame .card-example strong { font-size: .94rem; line-height: 1.32; }
+  .lesson-frame .card-example p[lang], .lesson-frame .collocation-card span:not(.collocation-chinese) {
+    font-size: .8rem;
+    line-height: 1.29;
+  }
+  .lesson-frame .card-example .icon-button, .lesson-frame .review-example .icon-button {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 359px) and (max-height: 680px) {
+  .lesson-frame .study-hints { gap: 4px; }
+  .lesson-frame .study-hints .button { padding-inline: 5px; font-size: .78rem; }
+  .lesson-frame .review-branches { padding-left: 0; }
+  .lesson-frame .review-branch::before, .lesson-frame .review-branches::before { display: none; }
+  .lesson-frame .review-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+  .card-screen .app-head { min-height: 48px; }
+  .card-screen .app-head .level { min-height: 36px; padding-block: 4px; }
+  .lesson-heading .screen-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 5px; }
+  .lesson-heading h1 { font-size: 1.13rem; }
+  .lesson-heading p, .lesson-heading .back { font-size: .76rem; }
+  .lesson-frame .face-back .flash-copy { padding: 7px 8px; }
+  .lesson-frame .learn-card-body .collocation-card { padding: 4px 5px; }
+  .lesson-frame .card-example .group-head, .lesson-frame .learn-collocations .group-head { margin-top: 3px; }
+}
