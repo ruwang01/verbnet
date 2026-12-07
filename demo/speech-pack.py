@@ -42,8 +42,6 @@ def clip_filename(text):
 def encode_clip(samples, target):
     import numpy as np
 
-    if samples.ndim != 1 or not np.isfinite(samples).all() or samples.size < SAMPLE_RATE // 8:
-        raise ValueError('ChatTTS returned an empty or invalid clip')
     samples = (np.clip(samples, -1, 1) * 32767).astype('<i2')
     with tempfile.TemporaryDirectory(dir=target.parent) as directory:
         raw = Path(directory) / 'speech.wav'
@@ -95,16 +93,32 @@ def main():
         raise RuntimeError('Could not load the ChatTTS model weights.')
     torch.manual_seed(2026)
     speaker = chat.sample_random_speaker()
+
+    def infer(names, seed, minimum=0):
+        texts = ['没有' if text == '没（有）' else text for text in names]
+        texts = [text if text.endswith(('。','？','！','?','!','…')) else text + '。' for text in texts]
+        params = ChatTTS.Chat.InferCodeParams(spk_emb=speaker, show_tqdm=False, manual_seed=seed, min_new_token=minimum, max_new_token=384)
+        with torch.inference_mode():
+            result = chat.infer(texts, lang='zh', skip_refine_text=True, split_text=False, params_infer_code=params)
+        if len(result) != len(names):
+            raise ValueError(f'ChatTTS returned {len(result)} waveforms for {len(names)} texts.')
+        return [np.asarray(wav).reshape(-1) for wav in result]
+
+    def usable(samples):
+        return samples.size >= SAMPLE_RATE // 12 and np.isfinite(samples).all() and np.max(np.abs(samples)) >= 0.002
+
     for start in range(0,len(pending),args.batch_size):
         names = pending[start:start+args.batch_size]
-        texts = ['没有' if text == '没（有）' else text for text in names]
-        params = ChatTTS.Chat.InferCodeParams(spk_emb=speaker, show_tqdm=False, manual_seed=2026, max_new_token=384)
-        with torch.inference_mode():
-            wavs = chat.infer(texts, lang='zh', skip_refine_text=True, split_text=False, params_infer_code=params)
-        if len(wavs) != len(names):
-            raise ValueError(f'ChatTTS returned {len(wavs)} waveforms for {len(names)} texts.')
+        wavs = infer(names, 2026)
         for text, wav in zip(names,wavs):
-            encode_clip(np.asarray(wav).reshape(-1),args.output/clip_filename(text))
+            for seed in (2027,2028,2029):
+                if usable(wav):
+                    break
+                print(f'Retrying short or silent utterance: {text!r}', flush=True)
+                wav = infer([text],seed,minimum=16)[0]
+            if not usable(wav):
+                raise ValueError(f'ChatTTS did not produce usable audio for {text!r}.')
+            encode_clip(wav,args.output/clip_filename(text))
         print(f'{start+len(names)}/{len(pending)} clips encoded',flush=True)
 
 
