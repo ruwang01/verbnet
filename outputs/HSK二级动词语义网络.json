@@ -10811,8 +10811,8 @@
           "examples": [
             {
               "id": "hsk-382-s1-e1",
-              "zh": "她明天可能会晚一点到。",
-              "pinyin": "Tā míngtiān kěnéng huì wǎn yìdiǎn dào.",
+              "zh": "她明天可能会晚一点儿到。",
+              "pinyin": "Tā míngtiān kěnéng huì wǎn yìdiǎnr dào.",
               "en": "She might arrive a little late tomorrow.",
               "subject_type": "第三人称",
               "sentence_tags": [
@@ -10943,8 +10943,8 @@
           ],
           "example": {
             "id": "hsk-382-s1-e1",
-            "zh": "她明天可能会晚一点到。",
-            "pinyin": "Tā míngtiān kěnéng huì wǎn yìdiǎn dào.",
+            "zh": "她明天可能会晚一点儿到。",
+            "pinyin": "Tā míngtiān kěnéng huì wǎn yìdiǎnr dào.",
             "en": "She might arrive a little late tomorrow.",
             "subject_type": "第三人称",
             "sentence_tags": [
