@@ -12,8 +12,15 @@ WORD_FILES = (
     ROOT / 'outputs' / 'HSK二级动词语义网络.json',
     ROOT / 'outputs' / 'HSK三级动词语义网络.json',
     ROOT / 'outputs' / 'HSK四级动词语义网络.json',
+    ROOT / 'outputs' / 'HSK五级动词语义网络.json',
 )
-PRACTICE_FILES = ('practice-content.js', 'practice-level-two.js', 'practice-level-three.js', 'practice-level-four.js')
+PRACTICE_FILES = (
+    'practice-content.js',
+    'practice-level-two.js',
+    'practice-level-three.js',
+    'practice-level-four.js',
+    'practice-level-five.js',
+)
 
 
 def word_data():
@@ -34,7 +41,7 @@ def utterances(entries):
         for sense in entry['senses']:
             texts.add(sense['example']['zh'])
             for pattern in sense['patterns']:
-                texts.add(pattern['zh'])
+                texts.add(pattern.get('spoken_zh', pattern['zh']))
                 texts.add(pattern['example']['zh'])
     for name in PRACTICE_FILES:
         practice = (DEMO / name).read_text(encoding='utf-8')

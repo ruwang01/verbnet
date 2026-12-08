@@ -5,7 +5,9 @@ const practiceBanks = {
   2: levelTwoPractice,
   3: levelThreePractice,
   4: levelFourPractice,
+  5: levelFivePractice,
 };
+const practiceRoundSize = 4;
 const practiceData = () => practiceBanks[activeLevel];
 const hasSpeech = () => ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window)
   || (typeof Audio === 'function' && practiceData().questions.hear.every(question => speechPack[question.audio]));
@@ -24,7 +26,7 @@ function practiceHeading(title, sub = '') {
 function practiceMenu() {
   const cards = Object.entries(practiceTypes).map(([key, type]) => {
     const available = key !== 'hear' || hasSpeech();
-    const count = key === 'pairs' ? '6 pairs' : key === 'animals' ? '4 challenges' : '4 questions';
+    const count = key === 'pairs' ? '6 pairs' : key === 'animals' ? `${practiceRoundSize} challenges` : `${practiceRoundSize} questions`;
     const body = `<span class="practice-icon ${type.tone}" aria-hidden="true">${type.icon}</span><span class="practice-mode-copy"><strong>${type.title}</strong><span lang="zh-CN">${type.zh}</span><small>${type.description}</small></span><span class="practice-mode-count">${available ? count : 'Audio unavailable'}</span>`;
     return button(body,'start-practice',{className:'practice-mode',id:key,disabled:!available});
   }).join('');
@@ -41,13 +43,14 @@ function beginPractice(type) {
   if (!practiceTypes[type] || (type==='hear' && !hasSpeech())) return;
   const bank = practiceData();
   if (type === 'animals') {
-    game = {type, board:makeAnimalBoard(), phase:'board', index:0, questions:shuffled(bank.animalQuestions), selected:null, wrongCount:0, done:false, awarded:false};
+    game = {type, board:makeAnimalBoard(), phase:'board', index:0, questions:shuffled(bank.animalQuestions).slice(0,practiceRoundSize), selected:null, wrongCount:0, done:false, awarded:false};
   } else if (type === 'pairs') {
     const words = shuffled(bank.pairBank).slice(0,6);
     const tiles = words.flatMap(word=>[{id:`zh-${word}`,side:'zh',word},{id:`en-${word}`,side:'en',word}]);
     game = {type, tiles:shuffled(tiles), cleared:[], selected:[], mismatch:[], attempts:0, done:false, awarded:false};
   } else {
-    const questions = shuffled(bank.questions[type]).map(q=>({...q,choices:shuffled(q.choices)}));
+    const questions = shuffled(bank.questions[type]).slice(0,practiceRoundSize)
+      .map(q=>({...q,choices:shuffled(q.choices)}));
     game = {type, questions,index:0, selected:[], checked:false, score:0, wrong:[], done:false, awarded:false};
     if (type === 'order') game.tiles = scramble(questions[0]);
   }

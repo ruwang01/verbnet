@@ -249,7 +249,7 @@ function coverView() {
     <main class="wrap" id="main" tabindex="-1"><div class="cover-hero"><section class="cover-copy">
     <p class="section-label">HSK 动词网络</p><h1>从一个动词，<br>学会<em>一句话。</em></h1>
     <p>verbnet 帮中文学习者把词义、发音和真实用法连起来。从「吃」学到「吃苹果」，再把它用进一句话。</p>
-    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至四级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
+    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至五级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
     <div class="hero-stage">${puppy(petStatus(10,0,0))}
     <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
     <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡',openBookIcon,'自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
@@ -312,7 +312,8 @@ function phraseGrade(pattern, level) {
 }
 function collocationContent(pattern, level) {
   const tag = level && pattern.teaching_layer === '拓展' ? `<span class="tag extra">${safe(phraseGrade(pattern, level))}</span>` : '';
-  return `<span class="collocation-chinese" lang="zh-CN">${safe(pattern.zh)}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${safe(pattern.pinyin)}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${tag}`;
+  const note = pattern.usage_note_zh ? `<span class="quiet" lang="zh-CN">${safe(pattern.usage_note_zh)}</span>` : '';
+  return `<span class="collocation-chinese" lang="zh-CN">${safe(pattern.zh)}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${safe(pattern.pinyin)}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${note}${tag}`;
 }
 function collocationCard(pattern, level, className = 'collocation-card') {
   return button(collocationContent(pattern, level), 'detail', {className, id:pattern.id});
@@ -412,7 +413,8 @@ function exampleCard(example) {
 }
 function detailView() {
   const {pattern, level} = patterns.get(page.id);
-  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern, level)) : levelTitle(level)}</span>${speakButton(pattern.zh,'Play collocation')}</div><h2 class="detail-word mode-headword" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
+  const note = pattern.usage_note_zh ? `<p class="quiet" lang="zh-CN">${safe(pattern.usage_note_zh)}</p>` : '';
+  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern, level)) : levelTitle(level)}</span>${speakButton(pattern.spoken_zh ?? pattern.zh,'Play collocation')}</div><h2 class="detail-word mode-headword" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${note}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
 }
 function wordView() {
   const entry = entries.get(page.id);
@@ -831,7 +833,7 @@ const actions = {
   'switch-mode': switchMode,
   'sidebar-personal': id => openPersonalPage(id,true),
   'preview-review': () => {
-    const word = ['吃','点','收到','倒'][activeLevel - 1];
+    const word = ['吃','点','收到','倒','恢复'][activeLevel - 1];
     const words = levelEntries();
     const sample = words.find(entry => entry.display_word === word) ?? words[0];
     beginLesson('review',[sample.id],true);
