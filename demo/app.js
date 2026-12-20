@@ -14,11 +14,11 @@ const patterns = new Map();
 const practicePatterns = new Map([...availableLevels].map(level => [level, new Map()]));
 for (const entry of entries.values()) {
   for (const sense of entry.senses) {
-    examples.set(sense.example.id, sense.example);
+    examples.set(sense.example.id, {example:sense.example, entry});
     for (const pattern of sense.patterns) {
-      patterns.set(pattern.id, {pattern, level:entry.source.main_grade});
+      patterns.set(pattern.id, {pattern, entry});
       practicePatterns.get(entry.source.main_grade).set(pattern.zh, pattern);
-      examples.set(pattern.example.id, pattern.example);
+      examples.set(pattern.example.id, {example:pattern.example, entry});
     }
   }
 }
@@ -51,6 +51,110 @@ let displayedPetState;
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const safe = escapeHTML;
+const studyHighlight = text => `<span class="study-target">${safe(text)}</span>`;
+
+function highlightRanges(text, ranges) {
+  let end = 0;
+  let html = '';
+  for (const [start, stop] of ranges) {
+    html += safe(text.slice(end,start)) + studyHighlight(text.slice(start,stop));
+    end = stop;
+  }
+  return html + safe(text.slice(end));
+}
+
+function pinyinSound(text) {
+  return text.toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g,'')
+    .normalize('NFC').replaceAll('ü','v');
+}
+
+const hanLength = text => [...text.matchAll(/\p{Script=Han}/gu)].length;
+const pinyinSyllables = new Set(`
+  a ai an ang ao e ê ei en eng er o ou m n ng hm hng r
+  ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu
+  pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pou pu
+  ma mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu
+  fa fan fang fei fen feng fo fou fu
+  da dai dan dang dao de dei den deng di dia dian diao die ding diu dong dou du duan dui dun duo
+  ta tai tan tang tao te teng ti tian tiao tie ting tong tou tu tuan tui tun tuo
+  na nai nan nang nao ne nei nen neng ni nian niang niao nie nin ning niu nong nou nu nuan nuo nv nve
+  la lai lan lang lao le lei leng li lia lian liang liao lie lin ling liu lo long lou lu luan lun luo lv lve
+  ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo
+  ka kai kan kang kao ke ken keng kong kou ku kua kuai kuan kuang kui kun kuo
+  ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo
+  ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun
+  qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun
+  xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun
+  zha zhai zhan zhang zhao zhe zhei zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo
+  cha chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo
+  sha shai shan shang shao she shei shen sheng shi shou shu shua shuai shuan shuang shui shun shuo
+  ran rang rao re ren reng ri rong rou ru rua ruan rui run ruo
+  za zai zan zang zao ze zei zen zeng zi zong zou zu zuan zui zun zuo
+  ca cai can cang cao ce cen ceng ci cong cou cu cuan cui cun cuo
+  sa sai san sang sao se sen seng si song sou su suan sui sun suo
+  ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun
+  wa wai wan wang wei wen weng wo wu
+`.trim().split(/\s+/));
+
+// Pinyin is often printed without spaces inside words. Align syllables to Han
+// characters when an exact spelling could also refer to a different word.
+function pinyinAlignment(letters, expected) {
+  const endings = letters.map((_, start) => {
+    const candidates = [];
+    let sound = '', tones = 0;
+    for (let index = start; index < letters.length && index < start + 6; index++) {
+      if (index > start && letters[index].start !== letters[index-1].end) break;
+      tones += letters[index].tones;
+      if (tones > 1) break;
+      sound += letters[index].sound;
+      if (pinyinSyllables.has(sound)) candidates.push(index+1);
+    }
+    return candidates.reverse();
+  });
+  const deadEnds = new Set();
+  function align(start, remaining) {
+    if (start === letters.length || remaining === 0) return start === letters.length && remaining === 0 ? [] : null;
+    const key = start * (expected+1) + remaining;
+    if (deadEnds.has(key)) return null;
+    for (const end of endings[start]) {
+      const rest = align(end,remaining-1);
+      if (rest) return [start,...rest];
+    }
+    deadEnds.add(key);
+    return null;
+  }
+  const aligned = align(0,expected);
+  return aligned && [...aligned,letters.length];
+}
+
+function studyText(text, entry) {
+  const optional = entry.display_word.match(/^(\p{Script=Han}+)（(\p{Script=Han}+)）$/u);
+  const word = optional ? `${optional[1]}(?:${optional[2]})?` : entry.display_word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const matches = [...text.zh.matchAll(new RegExp(word,'gu'))];
+  const chinese = highlightRanges(text.zh,matches.map(match=>[match.index,match.index+match[0].length]));
+  if (!saved.pinyin || !text.pinyin || !matches.length) return {chinese, pinyin:safe(text.pinyin)};
+
+  const letters = Array.from(text.pinyin.matchAll(/\p{Script=Latin}\p{M}*/gu), match => ({
+    start:match.index,end:match.index+match[0].length,sound:pinyinSound(match[0]),
+    tones:(match[0].normalize('NFD').match(/[\u0300\u0301\u0304\u030c]/g) || []).length,
+  }));
+  const normalized = letters.map(letter=>letter.sound).join('');
+  const reading = pinyinSound((entry.teaching_pinyin ?? entry.source.pinyin)).replace(/[()（）\s'’·-]/g,'');
+  const candidates = [];
+  if (reading && !optional) {
+    for (let start = normalized.indexOf(reading); start !== -1; start = normalized.indexOf(reading,start+1)) {
+      candidates.push([start,start+reading.length]);
+    }
+  }
+  const aligned = candidates.length === matches.length ? null : pinyinAlignment(letters,hanLength(text.zh));
+  const ranges = aligned ? matches.map(match=>{
+    const start = hanLength(text.zh.slice(0,match.index));
+    return [aligned[start],aligned[start+hanLength(match[0])]];
+  }) : candidates.length === matches.length ? candidates : [];
+  const pinyin = highlightRanges(text.pinyin,ranges.map(([start,end])=>[letters[start].start,letters[end-1].end]));
+  return {chinese,pinyin};
+}
+
 const pad = number => String(number).padStart(2, '0');
 function dateKey(time = Date.now()) {
   const date = new Date(time);
@@ -134,18 +238,17 @@ const outline = (text, action, id) => button(text, action, {className:'button ou
 const primary = (text, action, disabled = false) => button(text, action, {className:'button primary', disabled});
 const speakButton = (text, label = '播放发音') => button('◖))', 'speak', {className:'icon-button', id:text, label});
 const brand = () => button('<span class="mark muduo-mark" aria-hidden="true"><i class="muduo-handle"></i><i class="muduo-body"></i><i class="muduo-rim"></i><i class="muduo-clapper"></i></span><span class="brand-name">verbnet</span>', 'cover', {className:'brand',label:reviewInterface()?'verbnet cover':'verbnet 封面'});
-const pinyinLine = text => saved.pinyin && text ? `<p class="pinyin" lang="zh-Latn">${safe(text)}</p>` : '';
+const pinyinLine = (text, html = safe(text)) => saved.pinyin && text ? `<p class="pinyin" lang="zh-Latn">${html}</p>` : '';
+const wordPinyin = entry => pinyinLine((entry.teaching_pinyin ?? entry.source.pinyin),studyHighlight((entry.teaching_pinyin ?? entry.source.pinyin)));
 const englishLine = text => saved.english ? `<p lang="en">${safe(text)}</p>` : '';
-const bilingualLines = text => `${pinyinLine(text.pinyin)}${englishLine(text.en)}`;
-const hintButton = (field, label) => button(`${saved[field] ? 'Hide' : 'Show'} ${label}`,field,{className:'button soft',pressed:saved[field]});
+const bilingualLines = (text, pinyin) => `${pinyinLine(text.pinyin,pinyin)}${englishLine(text.en)}`;
+const hintButton = (field, label) => button(field==='pinyin'?'Pīn':'EN',field,{className:'button soft',pressed:saved[field],label});
 const hintButtons = () => `<div class="row options study-hints" lang="en" aria-label="Language hints">${hintButton('pinyin','pinyin')}${hintButton('english','English')}</div>`;
-const backButton = () => button('‹ 返回','back',{className:'back'});
+const backButton = () => button(pearlIcon(9),'back',{className:'glass-btn back',label:'返回'});
 function heading(title, message = '') {
-  return `${backButton()}<div class="screen-title"><h1>${safe(title)}</h1>${message ? `<p>${safe(message)}</p>` : ''}</div>`;
+  return `<div class="section-head">${backButton()}<div class="screen-title"><h1>${safe(title)}</h1>${message ? `<p>${safe(message)}</p>` : ''}</div></div>`;
 }
-function studyHeading(title, message = '') {
-  return `${button('‹ Back','back',{className:'back'})}<div class="screen-title"><h1>${safe(title)}</h1>${message ? `<p>${safe(message)}</p>` : ''}</div>`;
-}
+const studyHeading = heading;
 function petStatus(energy = saved.energy, time = Date.now(), activity = lastStudyBefore(time)) {
   const hungry = time - activity >= HUNGER_AFTER;
   if (energy === 0) return {pose:'empty', title:'完全没力气', line:'我一点力气也没有了……陪我学一个词，好吗？'};
@@ -180,47 +283,8 @@ function collegeFooter() {
   return `<footer class="college-footer"><div class="wrap college-footer-inner">${collegeLink()}<span>© 2026</span></div></footer>`;
 }
 const openBookIcon = '<span class="book-icon"></span>';
-const modeLinks = [
-  ['learn','学习','Learn',openBookIcon],
-  ['review','复习','Review','↻'],
-  ['practice','练习','Practice','◇'],
-];
-const personalLinks = [
-  ['records','我的学习','My learning','▤'],
-  ['checkins','我的签到','Check-ins','◷'],
-];
-
-function sidebarLabel(english, open) {
-  return english ? (open ? 'Hide sidebar' : 'Show sidebar') : (open ? '收起侧栏' : '展开侧栏');
-}
-
-function modeLayout(body, current, english) {
-  const title = english ? 'Learning' : '学习导航';
-  const links = (items, action) => items.map(([id, chinese, translated, icon]) =>
-    `<button type="button" class="mode-link" data-action="${action}" data-id="${id}"${id===current?' aria-current="page"':''}><span class="mode-link-icon" aria-hidden="true">${icon}</span><span class="mode-link-label">${english?translated:chinese}</span></button>`
-  ).join('');
-  return `<div class="mode-layout${modeSidebarOpen?'':' sidebar-closed'}"><aside class="mode-sidebar"${english?' lang="en"':''}>
-    <div class="mode-sidebar-inner"><div class="mode-sidebar-top"><span class="mode-sidebar-title" aria-hidden="true">${title}</span>
-    <button type="button" class="mode-sidebar-toggle" data-action="toggle-mode-sidebar" aria-controls="mode-sidebar-links" aria-expanded="${modeSidebarOpen}" aria-label="${sidebarLabel(english,modeSidebarOpen)}"><span class="mode-sidebar-icon" aria-hidden="true"></span></button></div>
-    <nav class="mode-sidebar-links" id="mode-sidebar-links" aria-label="${english?'Learning navigation':title}"${modeSidebarOpen?'':' hidden'}>
-      ${links(modeLinks,'switch-mode')}<div class="mode-sidebar-personal">${links(personalLinks,'sidebar-personal')}</div>
-    </nav></div>
-  </aside><div class="mode-content">${body}</div></div>`;
-}
-
-function toggleModeSidebar(control) {
-  modeSidebarOpen = !modeSidebarOpen;
-  const links = app.querySelector('#mode-sidebar-links');
-  const layout = control.closest('.mode-layout');
-  links.hidden = !modeSidebarOpen;
-  layout.classList.toggle('sidebar-closed', !modeSidebarOpen);
-  control.setAttribute('aria-expanded', String(modeSidebarOpen));
-  control.setAttribute('aria-label', sidebarLabel(reviewInterface(),modeSidebarOpen));
-  if (page.name === 'checkins') drawEnergy();
-}
-
 function switchMode(mode) {
-  if (modeOf() === mode) return;
+  if (modeOf() === mode && (page.name==='practice'||(page.name==='lesson' && lesson.index<lesson.ids.length))) return;
   const recent = historyStack.findLast(screen =>
     ['lesson','practice','game'].includes(screen.name) && modeOf(screen) === mode);
   if (recent?.lesson && recent.lesson.index < recent.lesson.ids.length) go('lesson',{lesson:recent.lesson});
@@ -244,32 +308,167 @@ function miniFeature(title, symbol, description, action, variant = '', className
   return button(`<span class="glyph ${variant}" aria-hidden="true">${symbol}</span><span><strong>${title}</strong><p>${description}</p></span>`, action, {className});
 }
 function coverView() {
-  const practiceBadges = Object.values(practiceTypes).map(type=>`<span>${type.zh}</span>`).join('');
-  return `<header class="wrap top cover-top">${brand()}<nav class="cover-nav" aria-label="网站介绍"><a href="#cover-modes">学习模式</a><a href="#cover-pet">养宠规则</a></nav>${primary('进入学习','home')}</header>
+  return `<header class="wrap top cover-top"><button class="cover-logo" data-action="cover">词语搭档<small>VERBNET</small></button><nav class="cover-nav" aria-label="网站介绍"><a href="#cover-modes">学习模式</a><a href="#cover-pet">养宠规则</a></nav>${primary('进入学习','home')}</header>
     <main class="wrap" id="main" tabindex="-1"><div class="cover-hero"><section class="cover-copy">
-    <p class="section-label">HSK 动词网络</p><h1>从一个动词，<br>学会<em>一句话。</em></h1>
-    <p>verbnet 帮中文学习者把词义、发音和真实用法连起来。从「吃」学到「吃苹果」，再把它用进一句话。</p>
-    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至六级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
+    <p class="section-label">HSK 一级至六级</p>
+    <h1>从一个动词，<br>学会一句话。</h1>
+    <p class="intro-example">从「吃」到「吃苹果」，再试着说一句<br><span>「我每天早上都吃一个苹果。」</span></p>
+    <div class="cover-actions">${primary('开始学习','home')}<a href="#cover-modes">了解学习模式 ↓</a></div>
+    <div class="intro-numbers"><span><b>${content.entries.length.toLocaleString('en-US')}</b> 个词条</span><span><b>${content.statistics.patterns.toLocaleString('en-US')}</b> 条用法</span></div></section>
     <div class="hero-stage">${puppy(petStatus(10,0,0))}
-    <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
-    <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡',openBookIcon,'自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
-    <section class="cover-section cover-pet" id="cover-pet"><div class="cover-pet-intro"><span class="treat-biscuit" aria-hidden="true"></span><h2>养宠规则</h2><p>签到、学习和复习都会让小狗更精神。练习赢到的零食可以先存着，想喂时再回学习首页。</p></div><dl class="pet-rules"><div><dt>照顾小狗</dt><dd>每天首次签到、学完一个新词、复习一个词，各加 1 点精神力。同一个词当天重复复习只加一次。</dd></div><div><dt>看精神力</dt><dd>每过 4 小时减 1 点，离线也计时。连续 10 小时没有完成学习、复习或一轮练习，小狗会饿。0 点时完全没力气，达到满分 ${MAX_ENERGY} 点时会站起来。点「我的签到」可回看变化。</dd></div><div><dt>拿零食来喂</dt><dd>整轮练习首次作答全对，奖励 1 份零食。点「喂小狗」消耗 1 份零食，精神力加 1 点，满值时仍可喂食。</dd></div></dl></section>
-    <section class="cover-section cover-progress"><div><h2>找回学过的词和句子</h2><p>在「我的学习」查看今日已学、全部已学，以及单词本和句库。学习进度、收藏和小狗状态保存在当前浏览器。</p></div>${outline('进入学习首页','home')}</section></main>
+    <div class="hero-card"><div class="hero-card-head"><strong class="study-target">吃</strong><p><span class="study-target">chī</span><br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
+    <section class="cover-section" id="cover-modes">
+      <div class="cover-section-head"><h2>三种学习模式</h2></div>
+      <div class="features cover-modes">
+        ${miniFeature('学习词卡',pearlIcon(1),'听发音，读例句。翻过词卡，看看这个动词还能和哪些词搭配。','cover-learn')}
+        ${miniFeature('自选练习',pearlIcon(2),'听音、看图、配对、排句子，从八种题型中选一种练一练。','cover-game')}
+        ${miniFeature('复习词网',pearlIcon(3),'先回想一个搭配，再翻面核对。也可以只复习收藏的词。','cover-review')}
+      </div>
+    </section>
+    <section class="cover-section cover-pet" id="cover-pet">
+      <div class="cover-pet-intro"><span class="treat-biscuit" aria-hidden="true"></span><h2>养宠规则</h2><p>每天学几个词，给小狗添点精神力。</p></div>
+      <div class="care-list">
+        <details><summary>签到和学习 <span>每次 +1 点</span></summary><p>每天首次签到、学完一个新词或复习一个词，小狗都会增加 1 点精神力。同一个词每天只计一次复习奖励。</p></details>
+        <details><summary>精神力变化 <span>每 4 小时 −1 点</span></summary><p>离线也会计时。如果连续 10 小时没有学完新词、复习词语或完成一轮练习，小狗就会饿。</p><p>精神力降到 0 点时，小狗会没力气。达到 ${MAX_ENERGY} 点时，它就会站起来。你可以在「我的签到」查看变化。</p></details>
+        <details><summary>零食奖励 <span>全对得 1 份</span></summary><p>一轮练习中每道题第一次都答对，就能获得 1 份零食。回到学习首页，点「喂小狗」就能用 1 份零食增加 1 点精神力。满值时也可以喂。</p></details>
+      </div>
+    </section>
+    <section class="cover-section cover-progress"><div><h2>随时回来复习</h2><p>在「我的学习」查看学习记录、单词本和收藏句库。<br>学习进度、收藏和小狗状态都保存在当前浏览器里。</p></div>${primary('进入学习首页','home')}</section></main>
     ${collegeFooter()}`;
 }
 
-function homeView() {
-  const signed = Boolean(saved.signins[dateKey()]);
-  const available = levelEntries().filter(entry => !saved.learned[entry.id]).length;
-  const waiting = dueEntries().length;
-  const state = petStatus();
-  const sign = signed && checkinOpen ? outline('查看签到记录','checkins') : primary(signed ? '看小狗状态' : '签到 · +1 精神力','sign');
-  const pouch = `<div class="treat-pouch"><span class="treat-biscuit" aria-hidden="true"></span><span>零食 ${saved.snacks} 份</span>${saved.snacks ? button('喂小狗','feed',{className:'button feed-button'}) : '<small>全对一轮可获得</small>'}</div>`;
-  return `<div class="home-content"><div class="home-copy"><h1>今天学个动词吧</h1><p>${todayName()}</p></div><section class="pet-panel">
-    <div class="pet-text"><h2>${state.title}</h2>${checkinOpen ? meter(saved.energy) : ''}
-    ${sign}${pouch}</div>
-    <div class="pet-stage-shell ${state.pose}">${puppy(state,true)}<p class="pet-dialogue" id="pet-dialogue">${safe(state.line)}</p></div></section>
-    <div class="mode-grid">${miniFeature('学习',openBookIcon,available ? `${available} 个新词` : '重温已学词卡','start-learn','','mode')}${miniFeature('复习','↻',waiting ? `${waiting} 个待复习` : '查看已学搭配','start-review','warm','mode')}${miniFeature('练习','◇','选择你想玩的题型','practice-menu','lilac','mode')}</div></div>`;
+const pearlPaths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21','M4 16L17 3L21 7L8 20L3 21Z M14 6L18 10','M3 11A9 9 0 1 1 5 18M3 4V11H10M12 7V12L16 14','M4 20V13M11 20V4M18 20V9','M3 6H21V21H3ZM7 3V9M17 3V9M8 15L11 18L16 12','M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z','M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5Q25 12 19 19','M4 12H20M13 5L20 12L13 19','M20 12H4M11 5L4 12L11 19','M4 12L10 18L20 6','M3 4H21V20H3ZM9 4V20','M6 10L12 16L18 10']
+const pearlIcon = n => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${pearlPaths[n]}"/></svg>`;
+const pearlButton = (text,action,id,className='glass-btn',label,disabled=false) =>
+  button(text,action,{className,id,label,disabled});
+
+function pearlLayout(view, cardOpen) {
+  const names=['首页','学习','练习','复习','我的学习','我的签到'];
+  const keys=['home','learn','practice','review','records','checkins'];
+  const current=isRecordsScreen()?'records':modeOf()||page.name;
+  const links=keys.map((key,n)=>{
+    const action=n===0?'home':n<4?'switch-mode':'sidebar-personal';
+    return `<button class="rail-link" data-action="${action}" data-id="${key}" aria-label="${names[n]}" ${current===key?'aria-current="page"':''}>${pearlIcon(n)}<span>${names[n]}</span></button>`;
+  }).join('');
+  const count=Object.keys(saved.signins).length;
+  const rail=`<aside class="rail"><div class="rail-title">${pearlButton('词语搭档<small>VERBNET</small>','cover',null,'rail-brand')}
+    <button class="rail-toggle" data-action="rail" aria-expanded="${modeSidebarOpen}" aria-label="切换侧栏">${pearlIcon(11)}</button></div>
+    <nav>${links}</nav>${pearlButton(`<img alt="" src="${assets.puppyStanding||assets.puppy}">已签到 ${count} 天`,'checkins',null,'rail-dog')}</aside>`;
+  const number=n=>String(n).padStart(2,'0');
+  const caption=cardOpen?`${lesson.preview?'预览':current==='review'?'复习词卡':'今日词卡'}　${number(lesson.index+1)} / ${number(lesson.ids.length)}`:todayName();
+  const level=pearlButton('HSK '+levelName(activeLevel,false)+pearlIcon(12),'level');
+  const extra=current==='home'?pearlButton(pearlIcon(5)+(saved.signins[dateKey()]?'今日已签到':'签到'),saved.signins[dateKey()]?'checkins':'sign'):
+    page.name==='records'?pearlButton(pearlIcon(6)+'单词本','record','favorites'):'';
+  const header=cardOpen||['home','records'].includes(page.name)?
+    `<header class="pearl-head"><div><h1>${current==='home'?'欢迎回来':names[keys.indexOf(current)]}</h1><p>${caption}</p></div><div>${level}${extra}</div></header>`:
+    `<div class="other-head">${level}</div>`;
+  return `<div class="pearl-shell ${modeSidebarOpen?'':'folded'}">${rail}<main id="main" tabindex="-1" class="pearl-main view-${page.name}">${header}${view}</main></div>`;
+}
+
+function deckButtons(){
+  const {ids,index}=lesson;
+  const start=Math.max(0,Math.min(index-2,ids.length-5));
+  const dots=ids.slice(start,start+5).map((_,i)=>pearlButton('', 'browse',i+start,
+    'pearl-dot'+(i+start===index?' active':''),'第 '+(i+start+1)+' 张')).join('');
+  const done=lesson.done?.includes(index);
+  return `<div class="pearl-dots">${dots}</div><div class="pearl-actions">
+    ${pearlButton(pearlIcon(9),'browse',index-1,'glass-btn','上一张',index===0)}
+    ${pearlButton(pearlIcon(10)+'已掌握','complete',undefined,'glass-btn mastered','已掌握',done)}
+    ${pearlButton(pearlIcon(8),'browse',index+1,'glass-btn','下一张',index===ids.length-1)}
+    ${lesson.mode==='review'&&!done?pearlButton('再练一次','again',undefined,'retry'):''}</div>`;
+}
+function deckLayers(){
+  const edge=(step,label)=>{
+    const index=lesson.index+step;
+    if(index<0||index>=lesson.ids.length)return '';
+    return pearlButton('', 'browse',index,'deck-edge '+(step<0?'left':'right'),label);
+  };
+  return `<div class="deck-layer far"></div><div class="deck-layer near"></div>${edge(-1,'切换到前一张词卡')}${edge(1,'切换到后一张词卡')}`;
+}
+
+function slideCards(previous, direction, bounds, scroll){
+  const deck=app.querySelector('.flashcard');
+  const stage=deck.querySelector('.flash-stage');
+  const box=deck.getBoundingClientRect();
+  // Keep the old face out of the active stage so rapid navigation never queues a stale render.
+  previous.inert=true;
+  previous.setAttribute('aria-hidden','true');
+  previous.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+  previous.classList.add('departing');
+  previous.style.width=bounds.width+'px';
+  previous.style.height=bounds.height+'px';
+  previous.style.left=(bounds.left-box.left)+'px';
+  previous.style.top=(bounds.top-box.top)+'px';
+  deck.append(previous);
+  previous.querySelector('.flash-copy').scrollTop=scroll;
+  const timing={duration:410,easing:'cubic-bezier(.25,.65,.32,1)'};
+  const distance=Math.min(box.width*.55,window.innerWidth*.36)*direction;
+  const motion=previous.animate([
+    {transform:'none',opacity:1,zIndex:3},
+    {transform:`translateX(${-distance}px) rotate(${-direction*5}deg) scale(.89)`,opacity:.96,zIndex:3,offset:.46},
+    {transform:`translateX(${-distance*.92}px) scale(.86)`,opacity:.72,zIndex:0,offset:.55},
+    {transform:`translateX(${-distance*.20}px) scale(.83)`,opacity:0,zIndex:0}
+  ],timing);
+  motion.onfinish=motion.oncancel=()=>previous.remove();
+  // Animate position independently of the stage's rotateY flip.
+  stage.animate([
+    {translate:`${distance*.55}px 0`,scale:'.86',opacity:.25},
+    {translate:`${distance*.35}px 0`,scale:'.94',opacity:1,offset:.48},
+    {translate:'0px 0',scale:'1',opacity:1}
+  ],timing);
+  for(const layer of deck.querySelectorAll('.deck-layer')){
+    const shift=distance*(layer.classList.contains('far')?.07:.14);
+    layer.animate([{translate:`${shift}px 0`},{translate:`${-shift}px 0`},{translate:'0px 0'}],timing);
+  }
+}
+
+function browseCard(index){
+  if(index<0||index>=lesson.ids.length||index===lesson.index)return;
+  const previous=app.querySelector('.flash-stage .flash-face:not([inert])');
+  const direction=Math.sign(index-lesson.index);
+  const animate=previous?.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bounds=animate && previous.closest('.flashcard').getBoundingClientRect();
+  const scroll=animate && previous.querySelector('.flash-copy').scrollTop;
+  lesson.index=index;
+  lesson.flipped=lesson.expanded=lesson.revealed=false;
+  render(true);
+  if(animate)slideCards(previous,direction,bounds,scroll);
+}
+
+function pearlHome(){
+  const state=petStatus();
+  const modes=['学习','练习','复习'].map((name,n)=>pearlButton(
+    `<span>${pearlIcon(n+1)}<i>${pearlIcon(8)}</i></span><strong>${name}</strong><small>${['认识新词和常用搭配','用例句练习词语搭配','巩固学过的词语'][n]}</small>`,
+    ['start-learn','practice-menu','start-review'][n],undefined,'pearl-mode')).join('');
+  return `<section class="pearl-hero">${puppy(state,true)}
+    <div id="pet-dialogue">${safe(state.line)}</div><small>拖动旋转　·　轻点摸摸我　·　双击复位</small>
+    <div class="hero-options">${pearlButton('精神力 '+saved.energy,'checkins')}${saved.snacks?pearlButton('喂小狗 × '+saved.snacks,'feed'):''}</div></section>
+    <div class="pearl-modes">${modes}</div><footer class="pearl-credit">${collegeLink()}${pearlButton('邀请朋友','invite',undefined,'invite-link')}</footer>`;
+}
+
+function pearlRecords(){
+  const ids=Object.keys(saved.learned).filter(id=>entries.has(id)).sort((a,b)=>saved.learned[b]-saved.learned[a]);
+  const days=Array.from({length:7},(_,i)=>{
+    const day=new Date();day.setDate(day.getDate()+i-6);
+    return {label:i===6?'今天':(day.getMonth()+1)+'/'+day.getDate(),count:ids.filter(id=>dateKey(saved.learned[id])===dateKey(day)).length};
+  });
+  const max=Math.max(1,...days.map(d=>d.count));
+  const bars=days.map(d=>`<div>${d.count}<i style="height:${d.count/max*72}%"></i><small>${d.label}</small></div>`).join('');
+  const stats=['累计学习','今日新学','累计签到'].map((title,n)=>pearlButton(
+    `${title}<span><em>${[ids.length,days[6].count,Object.keys(saved.signins).length][n]}</em> ${n===2?'天':'词'}</span>`,
+    n===2?'checkins':'record',['all','today'][n],'pearl-stat')).join('');
+  const tab=page.tab||0;
+  const tabs=['词语','搭配','例句'].map((name,n)=>pearlButton(name,'recent',n,'glass-btn'+(tab===n?' mastered':''))).join('');
+  const rows=ids.slice(0,tab===2?3:9).map(id=>{
+    const entry=entries.get(id),sense=entry.senses[0],pattern=sense.patterns[0];
+    const item=tab===2?sense.example:tab===1?pattern:null;
+    const parts=item&&studyText(item,entry);
+    const text=item?pinyinLine(item.pinyin,parts.pinyin)+parts.chinese:wordPinyin(entry)+studyHighlight(entry.display_word);
+    return pearlButton(text,tab===1&&pattern?'detail':'word',tab===1&&pattern?pattern.id:id,'recent-word');
+  }).join('');
+  return `<div class="pearl-stats">${stats}</div><div class="pearl-lower"><section><h2>近七天学习</h2><small>每日新学词数</small><div class="pearl-chart">${bars}</div></section>
+    <section><h2>最近学习</h2><nav>${tabs}</nav><div class="recent-grid tab-${tab}">${rows||pearlButton('开始学习','start-learn')}</div></section></div>
+    <div class="record-links">${pearlButton('单词本','record','favorites')}${pearlButton('收藏句库','record','sentences')}</div>`;
 }
 
 const coreEntryIds = new Set(content.entries.filter(entry => entry.senses.some(
@@ -311,9 +510,10 @@ function phraseGrade(pattern, level) {
   return grades.length ? `Includes HSK ${grades.join(', ')} vocabulary` : 'Extension';
 }
 function collocationContent(pattern, level) {
+  const {chinese,pinyin} = studyText(pattern,patterns.get(pattern.id).entry);
   const tag = level && pattern.teaching_layer === '拓展' ? `<span class="tag extra">${safe(phraseGrade(pattern, level))}</span>` : '';
   const note = pattern.usage_note_zh ? `<span class="quiet" lang="zh-CN">${safe(pattern.usage_note_zh)}</span>` : '';
-  return `<span class="collocation-chinese" lang="zh-CN">${safe(pattern.zh)}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${safe(pattern.pinyin)}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${note}${tag}`;
+  return `<span class="collocation-chinese" lang="zh-CN">${chinese}</span>${saved.pinyin?`<span class="collocation-pinyin" lang="zh-Latn">${pinyin}</span>`:''}${saved.english?`<span class="collocation-english" lang="en">${safe(pattern.en)}</span>`:''}${note}${tag}`;
 }
 function collocationCard(pattern, level, className = 'collocation-card') {
   return button(collocationContent(pattern, level), 'detail', {className, id:pattern.id});
@@ -334,12 +534,13 @@ function wordToolbar(entry, {sense, extension = false} = {}) {
     ? `<p class="word-definition" lang="en">${safe(sense.gloss_en)}</p>`
     : `<p class="word-definition" lang="zh-CN">${safe(sense.meaning_zh)}</p>`) : '';
   return `<div class="word-toolbar">
-    <div class="word-heading"><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine((entry.teaching_pinyin ?? entry.source.pinyin))}${meaning}</div>
-    ${extension ? '<span class="tag extra">Extension</span>' : ''}${hintButtons()}
+    <div class="word-heading"><h2 class="mode-headword" lang="zh-CN">${studyHighlight(entry.display_word)}</h2>${wordPinyin(entry)}${meaning}</div>
+    ${extension ? '<span class="tag extra">Extension</span>' : ''}
   </div>`;
 }
-function exampleContent(example) {
-  return `<div class="example-line"><strong lang="zh-CN">${safe(example.zh)}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example)}`;
+function exampleContent(example, entry) {
+  const {chinese,pinyin} = studyText(example,entry);
+  return `<div class="example-line"><strong lang="zh-CN">${chinese}</strong>${speakButton(example.zh,'Play example sentence')}</div>${bilingualLines(example,pinyin)}`;
 }
 function cardSummary(entry, expanded) {
   const core = coreEntryIds.has(entry.id);
@@ -355,7 +556,7 @@ function cardSummary(entry, expanded) {
   const more = ranked.length>preview.length ? `<div class="card-more">${button(expanded?'Hide additional collocations':'Show more collocations','expand',{className:'button soft',pressed:expanded})}${expanded?wordNetwork(entry,omit):''}</div>` : '';
   return `${wordToolbar(entry, {sense: lead, extension: !core})}
     <div class="learn-card-body"><div class="learn-collocations"><p class="group-head">Common collocations</p>${list}</div>
-    <div class="card-example"><p class="group-head">Example sentence</p>${exampleContent(example)}</div></div>${more}`;
+    <div class="card-example"><p class="group-head">Example sentence</p>${exampleContent(example,entry)}</div></div>${more}`;
 }
 function reviewNetwork(entry) {
   const branches = entry.senses.map(sense=>{
@@ -363,7 +564,7 @@ function reviewNetwork(entry) {
       const {example} = pattern;
       return `<li class="review-pair">
         ${collocationCard(pattern, entry.source.main_grade, 'collocation-card review-phrase')}
-        <div class="review-example">${exampleContent(example)}</div>
+        <div class="review-example">${exampleContent(example,entry)}</div>
       </li>`;
     }).join('');
     return `<section class="review-branch" aria-labelledby="${safe(sense.id)}-review"><h3 id="${safe(sense.id)}-review" lang="zh-CN">${safe(sense.meaning_zh)}</h3>${englishLine(sense.gloss_en)}
@@ -371,24 +572,43 @@ function reviewNetwork(entry) {
   }).join('');
   return `<div class="review-network">${wordToolbar(entry)}<div class="review-branches" aria-label="All collocations and examples">${branches}</div></div>`;
 }
+function cardTools(entry, phrase) {
+  const hint = (field, text, label) => button(text, field, {
+    className:'card-switch', pressed:saved[field], label
+  });
+  const speaker = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>';
+  return `<div class="card-tools">
+    <div role="group" aria-label="Language hints">${hint('pinyin','Pīn','Pīn · 拼音 · Pinyin')}${hint('english','EN','EN · 英文 · English')}</div>
+    <div>${button(speaker,'speak',{className:'icon-button',id:phrase||entry.display_word,label:'Play pronunciation'})}${phrase?'':favoriteWord(entry)}</div>
+  </div>`;
+}
+
+function cardFront(entry, review) {
+  const sense = entry.senses[0];
+  const word = `${wordPinyin(entry)}<h2 class="mode-headword" lang="zh-CN">${studyHighlight(entry.display_word)}</h2>`;
+  if (review) return `<span class="card-face-label">试着回想一个搭配</span>${word}${englishLine(sense.gloss_en)}`;
+  const example = sense.example;
+  const {chinese,pinyin} = studyText(example,entry);
+  return `${word}<div class="front-definition" lang="zh-CN">${safe(sense.meaning_zh)}</div>${englishLine(sense.gloss_en.replace(/; /g," · "))}
+    <div class="front-sentence">${pinyinLine(example.pinyin,pinyin)}<div lang="zh-CN">${chinese}</div>${englishLine(example.en)}</div>`;
+}
+
 function lessonView() {
   const review = lesson.mode === 'review';
-  if (!lesson.ids.length) return `<div lang="en">${studyHeading('Review','Learn a word first to review its collocations.')}<section class="sheet"><h2>Try your first review card</h2><p>Think of a collocation before you flip the card.</p><div class="row actions">${primary('Learn a word','start-learn')}${outline('Preview review','preview-review')}</div></section></div>`;
-  if (lesson.index >= lesson.ids.length) return `<div lang="en">${studyHeading(review ? 'Review complete' : 'Learning complete')}<section class="sheet"><h2>${lesson.preview?'Preview complete':`${lesson.finished} ${lesson.finished === 1 ? 'word' : 'words'} completed`}</h2><p>${lesson.preview?'Learn a new word to start tracking your progress.':`Puppy energy +${lesson.earned}.`}</p><div class="row actions">${primary('Learning home','home')}${outline('Start another round',review?'start-review':'start-learn')}</div></section></div>`;
+  if (!lesson.ids.length) return `<div lang="en">${studyHeading('复习','学完一个词后，就可以在这里复习它的搭配。')}<section class="sheet"><h2>试一张复习词卡</h2><p>先回想一个搭配，再翻面核对。</p><div class="row actions">${primary('开始学习','start-learn')}${outline('预览复习卡','preview-review')}</div></section></div>`;
+  if (lesson.index >= lesson.ids.length) return `<div lang="en">${studyHeading(review ? '复习完成' : '学习完成')}<section class="sheet"><h2>${lesson.preview?'预览完成':`本轮完成 ${lesson.finished} 个词`}</h2><p>${lesson.preview?'开始学习后就能记录进度。':`小狗精神力 +${lesson.earned}`}</p><div class="row actions">${primary('回到首页','home')}${outline('再来一轮',review?'start-review':'start-learn')}</div></section></div>`;
   const entry = entries.get(lesson.ids[lesson.index]);
-  const remaining = lesson.index + 1;
-  const title = review ? 'Review cards' : 'Flashcards';
   const face = (side, body, label) => {
     const active = lesson.flipped === (side === 'back');
     const hint = side === 'front' && !review ? '<span class="flip-hint" aria-hidden="true">↻ Tap to flip</span>' : '';
     const copy = side === 'back' ? `<div class="card-flow">${body}</div>` : body;
-    return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}<div class="flash-copy">${copy}</div></section>`;
+    return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}${cardTools(entry)}<div class="flash-copy">${copy}</div></section>`;
   };
-  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : levelTitle(entry.source.main_grade)}</span><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine((entry.teaching_pinyin ?? entry.source.pinyin))}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
+  const front = cardFront(entry, review);
   const reverse = review ? reviewNetwork(entry) : cardSummary(entry,lesson.expanded);
-  return `<div class="lesson-frame" lang="en"><div class="lesson-heading">${studyHeading(title,`${lesson.preview?'Preview · ':''}${levelTitle(entry.source.main_grade)} · ${remaining}/${lesson.ids.length}`)}</div><div class="bar" aria-hidden="true"><i style="width:${remaining/lesson.ids.length*100}%"></i></div>
-    <div class="flashcard${review?' review-flashcard':''}"><div class="flash-stage${lesson.flipped?' turned':''}">${face('front',front,'Flip to the back')}${face('back',reverse,'Flip to the front')}</div></div>
-    <div class="row actions lesson-actions">${review ? `${primary('Remembered · Next','complete',!lesson.revealed)}${button('Practice again','again',{className:'button outline',disabled:!lesson.revealed})}` : primary('Done · Next word','complete',!lesson.revealed)}</div></div>`;
+  return `<div class="lesson-frame">
+    <div class="flashcard${review?' review-flashcard':''}">${deckLayers()}<div class="flash-stage${lesson.flipped?' turned':''}">${face('front',front,'Flip to the back')}${face('back',reverse,'Flip to the front')}</div></div>
+    ${deckButtons()}</div>`;
 }
 
 function flipCard() {
@@ -404,25 +624,28 @@ function flipCard() {
     else face.setAttribute('aria-hidden','true');
   }
   stage.querySelector(`.face-${lesson.flipped?'back':'front'} .flip-zone`).focus({preventScroll:true});
-  if (lesson.revealed) app.querySelectorAll('.lesson-actions button').forEach(control=>{ control.disabled=false; });
+
 }
 
-function exampleCard(example) {
+function exampleCard(example, entry) {
   const active = Boolean(saved.favoriteExamples[example.id]);
-  return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>Example sentence</h2>${button(active ? '★ Saved' : '☆ Save sentence','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div>${exampleContent(example)}</section>`;
+  return `<section class="sheet example-panel" lang="en"><div class="row spread"><h2>例句</h2>${button(active ? '★ 已收藏' : '☆ 收藏例句','favorite-example',{className:'button soft', id:example.id, pressed:active})}</div>${exampleContent(example,entry)}</section>`;
 }
 function detailView() {
-  const {pattern, level} = patterns.get(page.id);
+  const {pattern, entry} = patterns.get(page.id);
+  const level = entry.source.main_grade;
+  const {chinese,pinyin} = studyText(pattern,entry);
   const note = pattern.usage_note_zh ? `<p class="quiet" lang="zh-CN">${safe(pattern.usage_note_zh)}</p>` : '';
-  return `<div lang="en">${studyHeading('Collocation')}<section class="sheet"><div class="row spread"><span class="tag ${pattern.teaching_layer === '拓展' ? 'extra' : ''}">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern, level)) : levelTitle(level)}</span>${speakButton(pattern.spoken_zh ?? pattern.zh,'Play collocation')}</div><h2 class="detail-word mode-headword" lang="zh-CN">${safe(pattern.zh)}</h2>${bilingualLines(pattern)}${note}${hintButtons()}</section>${exampleCard(pattern.example)}</div>`;
+  return `<div lang="en">${studyHeading('搭配详情','Collocation')}<section class="sheet">${cardTools(entry,pattern.spoken_zh ?? pattern.zh)}<span class="tag">${pattern.teaching_layer === '拓展' ? safe(phraseGrade(pattern,level)) : levelTitle(level)}</span><h2 class="detail-word mode-headword" lang="zh-CN">${chinese}</h2>${bilingualLines(pattern,pinyin)}${note}</section>${exampleCard(pattern.example,entry)}</div>`;
 }
 function wordView() {
   const entry = entries.get(page.id);
-  return `<div lang="en">${studyHeading('Word network')}<section class="sheet word-card"><section>${favoriteWord(entry)}<h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine((entry.teaching_pinyin ?? entry.source.pinyin))}${speakButton(entry.display_word,'Play pronunciation')}<div class="row center">${hintButtons()}</div></section></section><section class="sheet">${wordNetwork(entry)}</section>${entry.senses.map(sense=>exampleCard(sense.example)).join('')}</div>`;
+  return `<div>${studyHeading('词语网络','Word network')}<section class="sheet word-card">${cardTools(entry)}${wordPinyin(entry)}<h2 lang="zh-CN">${studyHighlight(entry.display_word)}</h2></section><section class="sheet">${wordNetwork(entry)}</section>${entry.senses.map(sense=>exampleCard(sense.example,entry)).join('')}</div>`;
 }
 
 function finishWord(remembered) {
-  if (!lesson.revealed) return;
+  lesson.done ||= [];
+  if (lesson.done.includes(lesson.index)) return;
   const id = lesson.ids[lesson.index];
   const entry = entries.get(id);
   const now = Date.now();
@@ -446,11 +669,12 @@ function finishWord(remembered) {
     }
     persist();
   }
-  lesson.index++;
+  lesson.done.push(lesson.index);
   lesson.finished++;
-  lesson.flipped = false;
-  lesson.revealed = false;
-  lesson.expanded = false;
+  const next = lesson.ids.findIndex((_, i) => i > lesson.index && !lesson.done.includes(i));
+  const pending = next < 0 ? lesson.ids.findIndex((_, i) => !lesson.done.includes(i)) : next;
+  if (pending >= 0) return browseCard(pending);
+  lesson.index = lesson.ids.length;
   render(true);
 }
 
@@ -462,9 +686,6 @@ const learnedToday = () => Object.keys(saved.learned).filter(id=>dateKey(saved.l
 const reviewedToday = () => Object.values(saved.reviewed).filter(record=>record.days?.includes(dateKey())).length;
 function listRow(name, count, id) {
   return button(`<strong>${name}</strong><span class="quiet">${count} ›</span>`,'record',{className:'list-row',id});
-}
-function recordsView() {
-  return `${heading('我的学习')}<section class="sheet stack" aria-label="学习记录">${listRow('今日已学',`${learnedToday().length} 词`,'today')}${listRow('全部已学',`${Object.keys(saved.learned).length} 词`,'all')}</section><section class="sheet stack" aria-label="我的收藏">${listRow('单词本',`${Object.keys(saved.favoriteWords).length} 词`,'favorites')}${listRow('句库',`${Object.keys(saved.favoriteExamples).length} 句`,'sentences')}</section>`;
 }
 function libraryView() {
   const group = (label, words) => `<section class="sheet"><h2>${label}</h2><div class="word-index">${words.map(entry=>button(safe(entry.display_word),'word',{className:'button soft',id:entry.id})).join('')}</div></section>`;
@@ -478,16 +699,20 @@ function recordView() {
   const type = page.id;
   const [title,intro] = historyLists[type];
   if (type === 'sentences') {
-    const ids = Object.keys(saved.favoriteExamples).filter(id=>examples.has(id));
-    return `${heading(title,intro)}${ids.length ? `${hintButtons()}${ids.map(id=>exampleCard(examples.get(id))).join('')}` : '<section class="sheet"><h2>这里还没有句子</h2><p>打开搭配详情，点击「Save sentence」。</p></section>'}`;
+    const cards = Object.keys(saved.favoriteExamples).filter(id=>examples.has(id)).map(id=>{
+      const {example,entry} = examples.get(id);
+      return exampleCard(example,entry);
+    }).join('');
+    return `${heading(title,intro)}${cards ? `${hintButtons()}${cards}` : '<section class="sheet"><h2>这里还没有句子</h2><p>打开搭配详情，点击「收藏例句」。</p></section>'}`;
   }
   const ids = (type === 'today' ? learnedToday() : Object.keys(type === 'all' ? saved.learned : saved.favoriteWords)).filter(id=>entries.has(id));
   ids.reverse();
   return `${heading(title,type === 'today' ? `${ids.length} 个新词 · 已复习 ${reviewedToday()} 词` : intro)}
     ${type === 'favorites' && ids.length ? button('复习这些收藏词','review-favorites',{className:'button primary'}) : ''}
-    <section class="sheet stack">${ids.length ? ids.map(id => {
+    <section class="sheet stack history-words">${ids.length ? ids.map(id => {
       const entry = entries.get(id);
-      return button(`<strong>${safe(entry.display_word)}</strong><span class="quiet">${saved.pinyin ? `${safe((entry.teaching_pinyin ?? entry.source.pinyin))} ` : ''}›</span>`,'word',{id,className:'list-row'});
+      const pronunciation = saved.pinyin ? `<span lang="zh-Latn">${studyHighlight((entry.teaching_pinyin ?? entry.source.pinyin))}</span> ` : '';
+      return button(`<strong lang="zh-CN">${studyHighlight(entry.display_word)}</strong><span class="quiet">${pronunciation}</span>`,'word',{id,className:'list-row'});
     }).join('') : '<p>这里还没有词。学完一张词卡，或点星号收藏一个词。</p>'}</section>`;
 }
 
@@ -506,12 +731,12 @@ function calendarView() {
   const hasRecord = end > saved.born && selected <= today;
   const state = petStatus(latest,Math.min(end-1,Date.now()));
   return `${heading('我的签到','回看签到日历和小狗的精神力。')}
-    <section class="sheet"><div class="row spread">${button('‹','month-prev',{className:'icon-button',label:'上个月'})}<h2>${year} 年 ${month+1} 月</h2>${button('›','month-next',{className:'icon-button',label:'下个月'})}</div><div class="calendar">${'一二三四五六日'.split('').map(day=>`<span class="weekday">${day}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:days},(_,index)=>{
+    <div class="calendar-layout"><section class="sheet"><div class="row spread">${button('‹','month-prev',{className:'icon-button',label:'上个月'})}<h2>${year} 年 ${month+1} 月</h2>${button('›','month-next',{className:'icon-button',label:'下个月'})}</div><div class="calendar">${'一二三四五六日'.split('').map(day=>`<span class="weekday">${day}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:days},(_,index)=>{
       const key = `${year}-${pad(month+1)}-${pad(index+1)}`;
       return `<button type="button" class="day" data-action="pick-day" data-id="${key}" data-signed="${Boolean(saved.signins[key])}" aria-pressed="${selected === key}" aria-label="${key}${saved.signins[key]?'，已签到':''}">${index+1}</button>`;
     }).join('')}</div></section>
-    <section class="sheet"><div class="row spread"><h2>${selected === today ? '今天的小狗状态' : `${selected} 的小狗状态`}</h2><span class="tag">${saved.signins[selected] ? '已签到' : '未签到'}</span></div>
-    ${hasRecord ? `<p>${state.title} · 精神力 ${latest}/${MAX_ENERGY}</p><canvas class="chart" aria-label="精神力从 ${start} 点变化到 ${latest} 点，满分 ${MAX_ENERGY} 点" role="img"></canvas>${events.length ? events.map(event=>`<div class="event"><span>${timeLabel(event.time)} · ${safe(event.label)}</span><strong>${event.delta>0?'+':''}${event.delta} · ${event.energy}/${MAX_ENERGY}</strong></div>`).join('') : '<p class="quiet">当天还没有精神力变化记录。</p>'}` : '<p>这一天还没有记录。</p>'}</section>`;
+    <section class="sheet"><div class="row spread"><h2>${selected === today ? '今天的小狗状态' : `${selected} 的小狗状态`}</h2> ${selected===today&&!saved.signins[selected]?primary('今日签到','sign'):`<span class="tag">${saved.signins[selected]?'已签到':'未签到'}</span>`}</div>
+    ${hasRecord ? `<p>${state.title} · 精神力 ${latest}/${MAX_ENERGY}</p><canvas class="chart" aria-label="精神力从 ${start} 点变化到 ${latest} 点，满分 ${MAX_ENERGY} 点" role="img"></canvas>${events.length ? events.map(event=>`<div class="event"><span>${timeLabel(event.time)} · ${safe(event.label)}</span><strong>${event.delta>0?'+':''}${event.delta} · ${event.energy}/${MAX_ENERGY}</strong></div>`).join('') : '<p class="quiet">当天还没有精神力变化记录。</p>'}` : '<p>这一天还没有记录。</p>'}</section></div>`;
 }
 function drawEnergy() {
   const canvas = app.querySelector('.chart');
@@ -532,13 +757,13 @@ function drawEnergy() {
   const x = value => 29 + (width-47)*(value-start)/(end-start);
   const y = energy => 11 + (height-40)*(1-energy/MAX_ENERGY);
   ctx.font = '12px sans-serif';
-  ctx.fillStyle = '#526b8c';
-  ctx.strokeStyle = '#d7e2f4';
+  ctx.fillStyle = '#68666b';
+  ctx.strokeStyle = '#ffffffb8';
   for (const tick of [0,MAX_ENERGY/2,MAX_ENERGY]) {
     ctx.beginPath(); ctx.moveTo(29,y(tick)); ctx.lineTo(width-18,y(tick)); ctx.stroke(); ctx.fillText(String(tick),4,y(tick)+4);
   }
   for (const [time,label] of [[start,'00:00'],[(start+end)/2,'12:00'],[end,'24:00']]) ctx.fillText(label,Math.min(width-34,x(time)-10),height-7);
-  ctx.beginPath(); ctx.strokeStyle='#2366bc'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.strokeStyle='#3b3a41'; ctx.lineWidth=3;
   let energy = firstPoint;
   ctx.moveTo(x(start),y(energy));
   for (const event of slices) {
@@ -550,21 +775,20 @@ function drawEnergy() {
 }
 
 function openDialog(type) {
-  const english = reviewInterface();
   const levels = levelNames.map((_, index) => {
     const level = index + 1;
     const available = availableLevels.has(level);
     const selected = level === activeLevel;
-    let name = levelName(level, english);
-    if (selected) name += english ? ' · Selected' : ' · 当前等级';
-    if (!available) name += english ? ' · Coming later' : ' · 待完善';
+    let name = levelName(level, false);
+    if (selected) name = '✓　' + name;
+    if (!available) name += ' · 待完善';
     return button(name,'choose-level',
       {className:'button outline', id:level, disabled:!available, pressed:selected});
   }).join('');
-  dialog.lang = english ? 'en' : 'zh-CN';
+  dialog.lang = 'zh-CN';
   dialog.innerHTML = type === 'level'
-    ? `<h2 id="dialog-title">${english?'Choose an HSK level':'选择 HSK 等级'}</h2><div class="level-options">${levels}</div><div class="row actions">${outline(english ? `Browse the ${levelName(activeLevel, true)} network` : `查看${levelName(activeLevel, false)}词网`,'library')}${button(english?'Close':'关闭','close-dialog',{className:'muted-button'})}</div>`
-    : `<h2 id="dialog-title">${english?'Invite friends':'邀请朋友一起玩'}</h2><p>${english?'Friend invitations are coming later.':'好友功能筹备中。'}</p>${primary(english?'Got it':'知道了','close-dialog')}`;
+    ? `<h2 id="dialog-title">选择 HSK 等级</h2><div class="level-options">${levels}</div><div class="row actions">${outline(`查看${levelName(activeLevel, false)}词网`,'library')}${button('关闭','close-dialog',{className:'muted-button'})}</div>`
+    : `<h2 id="dialog-title">邀请朋友一起玩</h2><p>好友功能筹备中。</p>${primary('知道了','close-dialog')}`;
   dialog.showModal();
 }
 
@@ -573,6 +797,7 @@ function reviewInterface() {
 }
 
 function render(focusMain = false) {
+  const scrollTop = focusMain ? 0 : app.querySelector('.pearl-main')?.scrollTop || 0;
   activePuppyViewer?.dispose();
   activePuppyViewer = undefined;
   puppyDrag = undefined;
@@ -581,20 +806,15 @@ function render(focusMain = false) {
   if (page.lesson) lesson=page.lesson;
   if (page.game) game=page.game;
   const cardOpen = page.name === 'lesson' && lesson.index < lesson.ids.length;
-  app.className = cardOpen ? 'card-screen' : page.name === 'cover' ? '' :
+  app.className = cardOpen ? 'card-screen' : page.name === 'cover' ? 'pearl-cover' :
     page.name === 'home' ? 'flow-screen home-screen' : 'flow-screen';
   if (isRecordsScreen()) app.classList.add('records-screen');
   if (page.name === 'cover') app.innerHTML = coverView();
   else {
-    const english = reviewInterface();
-    const chromeLang = english ? ' lang="en"' : '';
-    const views = {home:homeView,lesson:lessonView,detail:detailView,word:wordView,practice:practiceMenu,game:gameView,records:recordsView,record:recordView,checkins:calendarView,library:libraryView};
-    const nav = (label,sign,action,isCurrent)=>`<button type="button" class="nav-button" data-action="${action}"${isCurrent?' aria-current="page"':''}><b aria-hidden="true">${sign}</b>${label}</button>`;
-    const sidebarPage = modeOf() || (page.personalSidebar && (isRecordsScreen() ? 'records' : 'checkins'));
-    const view = views[page.name]();
-    const body = sidebarPage ? modeLayout(view,sidebarPage,english) : view;
-    app.innerHTML = `<header class="shell app-head"${chromeLang}>${button(`HSK ${levelName(activeLevel, english)} ⌄`,'level',{className:'level',label:english?'Choose an HSK level':'选择 HSK 等级'})}<div class="app-head-links">${page.name==='home'?'':button(english?'Learning home':'学习首页','home',{className:'app-home-link',label:english?'Return to learning home':'返回学习首页'})}${brand()}</div></header>
-      <main class="shell workspace${sidebarPage?' mode-workspace':''}" id="main" tabindex="-1">${body}${page.name === 'home' ? `<footer class="app-credit">${collegeLink()}<span>© 2026</span></footer>` : ''}</main><nav class="bottom"${chromeLang} aria-label="${english?'Personal tools':'个人功能'}"><div class="bottom-inner">${nav(english?'Invite friends':'邀请朋友','♧','invite',false)}${nav(english?'My learning':'我的学习','▤','records',isRecordsScreen())}${nav(english?'Check-ins':'我的签到','◷','checkins',page.name==='checkins')}</div></nav>`;
+    const views = {home:pearlHome,lesson:lessonView,detail:detailView,word:wordView,practice:practiceMenu,game:gameView,records:pearlRecords,record:recordView,checkins:calendarView,library:libraryView};
+    app.classList.add('pearl-app');
+    app.innerHTML = pearlLayout(views[page.name](),cardOpen);
+    app.querySelector('.pearl-main').scrollTop = scrollTop;
     if (page.name === 'checkins') drawEnergy();
     if (page.name === 'game') drawPracticePicture();
   }
@@ -785,6 +1005,9 @@ function toggleSaved(collection,id) {
 
 const actions = {
   ...practiceActions,
+  rail: () => {modeSidebarOpen=!modeSidebarOpen; render();},
+  browse: id => browseCard(Number(id)),
+  recent: id => {page.tab=Number(id); render();},
   home,
   cover: () => { page={name:'cover'}; historyStack=[]; render(true); },
   back,
@@ -829,7 +1052,7 @@ const actions = {
   },
   'start-learn': () => beginLesson('learn'),
   'start-review': () => beginLesson('review'),
-  'toggle-mode-sidebar': (_,control) => toggleModeSidebar(control),
+
   'switch-mode': switchMode,
   'sidebar-personal': id => openPersonalPage(id,true),
   'preview-review': () => {

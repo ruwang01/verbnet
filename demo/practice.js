@@ -20,18 +20,25 @@ function practiceGloss(word) {
   return [pattern.pinyin, pattern.en];
 }
 
-function practiceHeading(title, sub = '') {
-  return `${button('‹ Back','back',{className:'back'})}<div class="screen-title"><h1>${safe(title)}</h1>${sub?`<p>${safe(sub)}</p>`:''}</div>`;
-}
-
+const practiceHeading = (title, sub='') => heading(title,sub);
+const practiceLines = {
+  match:'M3 5H9V11H3ZM15 13H21V19H15ZM9 8H15Q18 8 18 11V13',
+  animals:'M6 16Q12 5 18 16Q22 23 12 20Q2 23 6 16ZM4 9a1.6 2 0 1 0 .1 0M9 3a1.6 2 0 1 0 .1 0M15 3a1.6 2 0 1 0 .1 0M20 9a1.6 2 0 1 0 .1 0',
+  pairs:'M3 5H11V18H3ZM14 7L19 5L22 17L15 19Z',
+  order:'M4 6H16M4 12H13M4 18H10M18 10V21M15 18L18 21L21 18',
+  replace:'M3 8H21L17 4M21 16H3L7 20',
+  transfer:'M12 21V11M12 11L5 4M5 10V4H11M12 11L19 4M13 4H19V10',
+  picture:'M3 4H21V20H3ZM3 17L9 11L13 15L16 12L21 17M15 8H16',
+  hear:'M3 15V11A9 9 0 0 1 21 11V15M3 12H7V20H3ZM21 12H17V20H21Z'
+};
 function practiceMenu() {
   const cards = Object.entries(practiceTypes).map(([key, type]) => {
     const available = key !== 'hear' || hasSpeech();
     const count = key === 'pairs' ? '6 pairs' : key === 'animals' ? `${practiceRoundSize} challenges` : `${practiceRoundSize} questions`;
-    const body = `<span class="practice-icon ${type.tone}" aria-hidden="true">${type.icon}</span><span class="practice-mode-copy"><strong>${type.title}</strong><span lang="zh-CN">${type.zh}</span><small>${type.description}</small></span><span class="practice-mode-count">${available ? count : 'Audio unavailable'}</span>`;
+    const body = `<span class="practice-icon ${type.tone}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${practiceLines[key]}"/></svg></span><span class="practice-mode-copy"><strong lang="zh-CN">${type.zh}</strong><span>${type.title}</span><small>${type.description}</small></span><span class="practice-mode-count">${available ? count : 'Audio unavailable'}</span>`;
     return button(body,'start-practice',{className:'practice-mode',id:key,disabled:!available});
   }).join('');
-  return `<div lang="en">${practiceHeading('Choose a practice mode',`${levelTitle()} · Get every answer right to earn a puppy treat.`)}<div class="practice-modes">${cards}</div></div>`;
+  return `<div lang="en">${practiceHeading('练习','选择一种题型，整轮全对可以获得一份小狗零食。')}<div class="practice-modes">${cards}</div></div>`;
 }
 
 function scramble(question) {
@@ -64,7 +71,7 @@ function practiceOption(word) {
 }
 
 function practiceHints() {
-  return `<div class="row game-hints" aria-label="Option hints">${button(saved.gamePinyin?'Hide pinyin':'Show pinyin','game-pinyin',{className:'button soft',pressed:saved.gamePinyin})}${button(saved.gameEnglish?'Hide English':'Show English','game-english',{className:'button soft',pressed:saved.gameEnglish})}</div>`;
+  return `<div class="row game-hints" aria-label="Option hints">${button('Pīn','game-pinyin',{className:'button soft',label:'Pinyin',pressed:saved.gamePinyin})}${button('EN','game-english',{className:'button soft',label:'English',pressed:saved.gameEnglish})}</div>`;
 }
 
 function completePractice(perfect) {
@@ -86,7 +93,7 @@ function practiceResults() {
   const mistakes = pairs && game.attempts ? `<p>${game.attempts} ${game.attempts === 1 ? 'mismatch' : 'mismatches'} this round. Try a clean round to earn a treat.</p>` : animals && game.wrongCount ? `<p>You finished all the challenges. Answer each one on the first try to earn a treat.</p>` : '';
   const corrections = game.wrong?.length ? `<ul class="practice-corrections">${game.wrong.map(q=>`<li>${safe(q.feedback)}</li>`).join('')}</ul>` : '';
   const reward = game.awarded ? `<div class="treat-reward"><span class="treat-biscuit" aria-hidden="true"></span><div><strong>Perfect round · 1 puppy treat</strong><p>Saved in your treat pouch. Feed your puppy whenever you like.</p></div></div>` : '';
-  return `<div lang="en">${practiceHeading('Round complete')}<section class="sheet game-results"><h2>${result}</h2>${mistakes}${corrections}${reward}<div class="row actions">${game.awarded ? primary('Go feed your puppy','go-feed') : ''}${button('Play this mode again','start-practice',{className:'button outline',id:game.type})}${outline('Choose a different mode','practice-menu')}</div></section></div>`;
+  return `<div lang="en">${practiceHeading('本轮完成','Round complete')}<section class="sheet game-results"><h2>${result}</h2>${mistakes}${corrections}${reward}<div class="row actions">${game.awarded ? primary('Go feed your puppy','go-feed') : ''}${button('Play this mode again','start-practice',{className:'button outline',id:game.type})}${outline('Choose a different mode','practice-menu')}</div></section></div>`;
 }
 
 function pairBoard() {
@@ -125,10 +132,10 @@ function practiceQuestionView() {
 
 function gameView() {
   if (game.done) return practiceResults();
-  const {title} = practiceTypes[game.type];
+  const {title,zh} = practiceTypes[game.type];
   const subtitle = game.type === 'pairs' || game.type === 'animals' ? levelTitle() : `${levelTitle()} · Question ${game.index+1} of ${game.questions.length}`;
   const board = game.type==='pairs' ? pairBoard() : game.type==='animals' ? animalBoardView() : practiceQuestionView();
-  return `<div lang="en"><div class="practice-game-heading">${practiceHeading(title,subtitle)}</div>${board}</div>`;
+  return `<div lang="en"><div class="practice-game-heading">${practiceHeading(zh,title+" · "+subtitle)}</div>${board}</div>`;
 }
 
 const ANIMAL_WIDTH = 5;

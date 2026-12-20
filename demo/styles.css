@@ -168,7 +168,7 @@
 @media (max-width: 590px) and (max-height: 800px) {
   .card-screen .nav-button { line-height: 1.18; }
   .lesson-frame .card-example strong { font-size: .94rem; line-height: 1.32; }
-  .lesson-frame .card-example p[lang], .lesson-frame .collocation-card span:not(.collocation-chinese) {
+  .lesson-frame .card-example p[lang], .lesson-frame .collocation-card > span:not(.collocation-chinese) {
     font-size: .8rem;
     line-height: 1.29;
   }
@@ -251,6 +251,7 @@
   flex-direction: column;
   justify-content: space-evenly;
 }
+.review-branches, .review-pairs { grid-template-columns: minmax(0, 1fr); }
 
 .collocation-grid, .review-pair, .practice-options { display: flex; flex-wrap: wrap; }
 .collocation-grid > .collocation-card, .learn-card-body > div,
@@ -357,6 +358,7 @@
   overflow-wrap: anywhere;
   text-align: center;
 }
+.study-target { color: #b52357; }
 .lesson-frame .face-front h2.mode-headword {
   font-family: var(--song-font);
   font-size: clamp(2.15rem, min(10vw, 15vh), 5.7rem);
@@ -870,3 +872,380 @@ dialog::backdrop { background: #1b386764; }
   .mode-sidebar-links { gap: 2px; }
   .mode-link { min-height: 38px; }
 }
+
+/* Shared controls on both sides of study cards */
+.lesson-frame .flash-face { grid-template-rows:auto minmax(0,1fr); }
+.lesson-frame .face-front {
+  background:radial-gradient(ellipse at 0 0,#e0e9f6,transparent 44%),
+    radial-gradient(ellipse at 100% 100%,#dae4f3,transparent 40%),
+    linear-gradient(125deg,#fff,#fffefa 38%,#f5eddf 72%,#ede5e4);
+  color:#303137;
+}
+.card-tools,.card-tools > div {display:flex;align-items:center;gap:10px}
+.card-tools {position:relative;z-index:2;justify-content:space-between;padding:clamp(8px,2vh,20px) clamp(12px,3vw,30px) 0}
+.pearl-main .card-tools button {
+  display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;
+  border-radius:50%;padding:0;border:1px solid #fffc;background:#ffffff91;
+  box-shadow:inset 1px 2px 4px white,0 3px 9px #32344122;
+  color:#36373c;font:500 15px/1 Arial,sans-serif;cursor:pointer;
+}
+.lesson-frame .card-tools .star {position:static;font-size:23px}
+.lesson-frame .card-tools .star[aria-pressed=true] {color:#925500}
+.pearl-main .card-tools .card-switch[aria-pressed=true] {
+  background:linear-gradient(145deg,#62656b,#343539);color:white;
+  box-shadow:inset 0 1px 2px #fff5,0 3px 7px #23232e21;
+}
+.card-tools button:hover {transform:translateY(-1px)}
+.lesson-frame .face-front .flash-copy {padding-top:6px}
+.lesson-frame .face-front h2 {margin:0 0 4px}
+.face-front .front-definition {margin-top:12px}
+.face-front .front-sentence {border-top:1px solid #34333b22;margin-top:20px;padding-top:16px;width:min(100%,32rem);font-size:1.32rem}
+.face-front .front-sentence .pinyin,.face-front .flash-copy p[lang=en] {font-size:1rem;color:#51555c;margin:5px 0}
+.lesson-frame .face-front .study-target {color:#b52357}
+/* Pearl workspace */
+body:has(.pearl-app){background:radial-gradient(ellipse at 90% 10%,#faf7f2,transparent 45%),linear-gradient(124deg,#bdc5ce,#eae5e1 38%,#c6c7ca)}
+#app.pearl-app{display:block;width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:clamp(12px,3.78vh,34px);font:16px "PingFang SC",sans-serif;color:#252529}
+:root{--frost:linear-gradient(135deg,#ffffff99,#ffffff45);--edge:inset 1px 1px 3px #fff9,inset -1px -2px 5px #979ca01a,0 4px 12px #514d5410;--dark:linear-gradient(135deg,#464649,#242428);
+--pearl:radial-gradient(ellipse 48% 100% at 103% 108%,#b3bfd144 47%,#fff9 55%,#ffebd55c 61%,transparent 73%),radial-gradient(ellipse 56% 125% at -8% -18%,#ffffffb0 42%,#ccdaecaa 55%,#fff6 65%,transparent 77%),linear-gradient(128deg,#e0e5eb,#fffefa 35%,#efe8d9 65%,#ede5e2 74%,#dfe8f6);
+}
+.pearl-shell{display:flex;height:100%;overflow:hidden;border:1px solid #ffffffbf;border-radius:34px;background:linear-gradient(115deg,#ffffff65,transparent 35%,#fff4),radial-gradient(ellipse at 5% 80%,#f5e5df,transparent 48%),radial-gradient(ellipse at 80% 0,#d7e5f2,transparent 55%),#e1e1e3;box-shadow:0 20px 54px #25293526,inset 2px 2px 6px white}
+.pearl-shell svg:not(.puppy-stage *){width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.rail{flex:none;width:clamp(176px,15.1vw,208px);background:#fff3;border-right:1px solid #fffc;padding:32px 14px;display:flex;flex-direction:column;overflow:auto}
+.rail button,.pearl-dot,.invite-link,.retry{color:inherit;border:none;background:none;padding:0;font:inherit}
+.rail-title,.rail-link,.rail-dog,.pearl-head,.pearl-head>div+div,.glass-btn,.pearl-actions,.pearl-dots,.pearl-modes,.pearl-mode span,.pearl-credit,.record-links,.pearl-lower nav,.hero-options{display:flex;align-items:center;justify-content:center;gap:12px}
+.rail-title,.pearl-head,.pearl-mode span,.pearl-credit{justify-content:space-between}
+.rail-title{margin:0 10px clamp(14px,4vh,36px);min-height:74px}
+.rail .rail-brand,.pearl-mode strong,.pearl-lower h2,#pet-dialogue{font:500 24px "Songti SC",serif;color:#252529;margin:0}
+.rail-brand small,.pearl-hero small,.pearl-mode small,.pearl-lower small{display:block;font:14px "PingFang SC",sans-serif;color:#61626a;letter-spacing:1px;margin-top:5px}
+.rail .rail-link{width:100%;justify-content:start;padding:16px 21px;border-radius:16px;margin-bottom:6px;gap:18px}
+.rail-link:nth-child(4){position:relative;margin-bottom:48px}
+.rail-link:nth-child(4):after{content:'';position:absolute;top:calc(100% + 24px);left:5%;width:90%;border-top:1px solid #0001}
+.rail .rail-dog{margin-top:auto;color:#61626a;font-size:14px}
+.rail-dog img{height:42px}
+.folded .rail{width:82px}.folded :is(.rail-brand,.rail-dog,.rail-link span){display:none}.folded .rail-link,.folded .rail-title{padding-inline:0;justify-content:center}
+.pearl-main{min-width:0;flex:1;padding:26px 34px;display:flex;flex-direction:column;overflow:auto;outline:none}
+.pearl-head{flex:none;height:74px;margin-bottom:18px;text-align:left}
+.pearl-head h1{font:500 34px "Songti SC",serif;color:inherit;letter-spacing:0;margin:0}
+.pearl-head p{font:14px/1.6 "PingFang SC",sans-serif;margin:8px 0;color:#61626a}
+.other-head{display:flex;justify-content:end;margin-bottom:10px}
+.glass-btn,.pearl-mode i{border:1px solid #ffffffbf;border-radius:60px;font-size:15px;font-weight:500;padding:0 22px;height:46px;color:#252529;background:#ffffff80;box-shadow:0 3px 7px #39394019,inset 2px 2px 4px white,inset -2px -2px 4px #8881}
+.pearl-actions .glass-btn:not(.mastered),.pearl-mode i{width:46px;padding:0;display:grid;place-items:center}
+.rail .rail-link[aria-current],.glass-btn.mastered,.pearl-mode:first-child i{background:var(--dark);color:white;box-shadow:0 5px 10px #27233124,inset 1px 1px 2px #fff4}
+.pearl-actions .mastered{min-width:165px}.pearl-actions{position:relative}.retry{position:absolute;left:calc(50% + 160px);font-size:14px}
+.pearl-app .lesson-frame{display:grid;grid-template-rows:minmax(0,1fr) 24px 46px;gap:24px;flex:1;min-height:0;width:100%;height:auto;max-width:none}
+.pearl-app .lesson-frame .flashcard{align-self:center;justify-self:center;width:clamp(min(100%,490px),60%,760px);height:min(100%,490px);position:relative;isolation:isolate}
+.pearl-app .flashcard:has(.turned){width:95%;height:100%}
+.pearl-app .flashcard .deck-layer{position:absolute;inset:10.5% -12.5%;border-radius:26px;border:1px solid #fffc;background:linear-gradient(140deg,#fff,#d7e1ec,#fff3e6);box-shadow:var(--edge);z-index:-1}
+.pearl-app .flashcard .deck-layer.near{inset:5% -6.7%;background:linear-gradient(55deg,#fff,#e2dcd9,#fff)}
+.pearl-app .lesson-frame .flash-face,.pearl-hero{border:1px solid #fffc;border-radius:32px;background:var(--pearl);box-shadow:inset 2px 2px 6px white,inset -2px -2px 7px #fffc,0 14px 28px #46434817}
+.pearl-app .lesson-frame .face-back{background:#f8f9fa}
+.pearl-app .card-tools{padding:24px 32px 0}.pearl-app .card-tools>div{gap:12px}.pearl-app .card-tools button{width:46px;height:46px}
+.pearl-app .lesson-frame .face-front .flash-copy{padding:6px 32px 38px;display:block;text-align:center;line-height:normal}
+.pearl-app .face-front .flash-copy>.pinyin{font:23px "PingFang SC",sans-serif;margin:0 0 6px}
+.pearl-app .lesson-frame .face-front h2.mode-headword{font:600 clamp(46px,min(6vw,9.2vh),82px) "Songti SC",serif;margin:0 0 6px;letter-spacing:0}
+.pearl-app .front-definition{margin:0}
+.pearl-app .face-front .flash-copy p[lang=en]{font:16px/1.6 "PingFang SC",sans-serif;margin:8px 0;color:#61626a}
+.pearl-app .face-front .front-sentence{width:100%;margin:27px auto 0;padding:0;border:0;font-size:16px}
+.front-sentence:before{content:'';display:block;border-top:1px solid #0001;width:75%;margin:0 auto 27px}
+.pearl-app .front-sentence .pinyin{font:16px "PingFang SC",sans-serif;color:inherit;margin:0}
+.pearl-app .front-sentence div{font:500 24px "Songti SC",serif;margin:8px auto}
+.pearl-app .flip-hint{display:none}
+.pearl-dot{width:12px;height:12px;border-radius:50%;background:white;box-shadow:0 2px 5px #0002}
+.pearl-dot.active{background:#37373c}
+.pearl-hero{flex:1;min-height:320px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px}
+.pearl-hero .puppy-stage{height:clamp(190px,33vh,300px);width:min(100%,400px);background:none;border:none;box-shadow:none}
+.pearl-hero .puppy-stage .pup-sprite{width:auto;height:95%}
+.pearl-hero .hero-caption{display:none}.hero-options{position:absolute;top:15px;right:15px}
+.pearl-modes{margin-top:22px;gap:16px}.pearl-mode,.pearl-stat,.pearl-lower section,.recent-word{padding:25px;flex:1;border:1px solid #ffffffbf;box-shadow:var(--edge);border-radius:26px;background:var(--frost);color:inherit}
+.pearl-mode{text-align:left}.pearl-mode strong{display:block;margin-top:14px}
+.pearl-credit{margin-top:10px;font-size:13px}
+.pearl-stats,.pearl-lower{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}
+.pearl-stat{font-size:14px;padding:18px}.pearl-stat:first-child{background:var(--pearl)}.pearl-stat span{display:block;margin-top:8px}.pearl-stat em{font:44px Georgia}
+.pearl-lower{flex:1;margin:16px 0;grid-template-columns:1fr 1.15fr}
+.pearl-lower section,.pearl-chart div{display:flex;flex-direction:column;min-width:0}
+.pearl-chart{display:flex;justify-content:space-evenly;flex:1;min-height:210px;margin:24px 0 10px}
+.pearl-chart div{align-items:center;justify-content:end;gap:10px}
+.pearl-chart i{width:clamp(14px,2.4vw,33px);background:repeating-linear-gradient(90deg,#929398 0 2px,transparent 2px 4px)}
+.pearl-chart div:last-child i{background:repeating-linear-gradient(90deg,#303036 0 2px,transparent 2px 4px)}
+.pearl-lower nav{margin-top:16px}.recent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;margin-top:20px}
+.recent-grid.tab-2,.recent-grid:has(.glass-btn){grid-template-columns:1fr;place-items:center}
+.recent-word{padding:10px;border-radius:16px;font:22px "Songti SC";overflow-wrap:anywhere}
+.recent-word .pinyin{font:16px Arial;margin-bottom:6px}
+@media(max-height:830px){
+.pearl-main{padding-block:16px}.pearl-head{height:60px;margin-bottom:10px}.pearl-app .lesson-frame{gap:10px}
+.pearl-app .card-tools{padding:12px 20px 0}.pearl-app .face-front .front-sentence{margin-top:12px}.front-sentence:before{margin-bottom:12px}
+.pearl-app .lesson-frame .face-front .flash-copy{padding-bottom:12px}
+}
+@media(max-width:1100px){
+.pearl-lower{grid-template-columns:1fr}.pearl-main{padding-inline:20px}.pearl-app .lesson-frame .flashcard{width:76%}
+}
+@media(max-width:800px),(max-height:550px){
+#app.pearl-app{padding:0}.pearl-shell{border:0;border-radius:0;flex-direction:column-reverse}
+.pearl-shell .rail{width:100%;padding:8px 4px 12px;background:none;border:0;overflow:visible}
+.rail .rail-title,.rail .rail-dog,.rail-link:after,.pearl-credit .college-mark{display:none}
+.rail nav{display:flex;margin:auto;padding:6px;gap:2px;background:#fffa;border-radius:50px}
+.rail .rail-link{width:clamp(46px,15vw,69px);padding:5px 0;flex-direction:column;gap:3px;font-size:11px;margin:0;border-radius:28px}
+.folded .rail-link span{display:block}
+.pearl-main{padding:15px 16px;overflow:auto}
+.pearl-head{height:auto;margin-bottom:12px}.pearl-head h1{font-size:24px}.pearl-head p{margin:3px 0;font-size:12px}
+.pearl-head .glass-btn,.hero-options .glass-btn,.pearl-lower .glass-btn{height:38px;padding:0 10px;font-size:13px;gap:3px}
+.pearl-head .glass-btn svg{width:15px}.pearl-head>div+div{gap:4px}
+.pearl-app .lesson-frame{gap:12px;min-height:320px}
+.pearl-app .lesson-frame .flashcard{width:90%;height:min(100%,510px)}.pearl-app .lesson-frame .flashcard:has(.turned){width:100%;height:100%}
+.pearl-app .flashcard .deck-layer{inset:10% -5.5%}.pearl-app .flashcard .deck-layer.near{inset:5% -3%}
+.pearl-app .card-tools{padding:17px 12px 0}.pearl-app .card-tools>div{gap:6px}.pearl-app .card-tools button{width:42px;height:42px}
+.pearl-app .lesson-frame .face-front .flash-copy{padding:14px 10px}
+.pearl-app .lesson-frame .face-front h2.mode-headword{font-size:clamp(44px,8vh,70px)}
+.pearl-app .front-sentence div{font-size:21px}
+.pearl-app .face-front .flash-copy p[lang=en],.pearl-app .front-sentence .pinyin{font-size:14px}
+.pearl-actions:has(.retry) .mastered{min-width:0;padding-inline:10px}.retry{position:static}
+.pearl-hero{padding:48px 8px 15px;min-height:354px}.hero-options{top:10px;right:10px}
+.pearl-hero .puppy-stage{height:210px}.pearl-hero #pet-dialogue{font-size:19px}
+.pearl-modes{gap:7px;margin-top:12px}.pearl-mode,.pearl-stat,.pearl-lower section{padding:12px;border-radius:18px}
+.pearl-mode small{letter-spacing:0;font-size:12px}.pearl-mode i{width:28px;height:28px}
+.pearl-stats{gap:6px}.pearl-stat{padding:12px 4px}.pearl-stat em{font-size:26px}.pearl-chart small{font-size:11px}
+.recent-grid{gap:4px}.recent-word{font-size:17px;padding:8px 3px}
+}
+.pearl-credit .college-mark{max-height:36px;width:auto}
+.pearl-credit .college-mark img{height:28px;width:auto}
+.pearl-main > .sheet,.pearl-main > .screen-title{flex-shrink:0}
+.pearl-main .flash-face .flash-copy{scrollbar-width:thin}
+.pearl-app .flash-face .card-tools svg{pointer-events:none}
+@media(max-width:360px){
+  .pearl-head .glass-btn{padding:0 7px;font-size:12px}
+  .pearl-head .glass-btn svg{display:none}
+  .pearl-actions{gap:6px}
+  .pearl-actions .mastered{min-width:130px}
+  .pearl-shell .rail-link{width:15vw;font-size:10px}
+}
+
+.pearl-app .flash-stage{position:relative;z-index:1}
+.flashcard:has(.turned) :is(.deck-layer,.deck-edge){display:none}
+.pearl-app .flashcard .departing{position:absolute;transform:none;pointer-events:none;z-index:0}
+.pearl-app .flashcard .departing *{pointer-events:none}
+.deck-edge{position:absolute;top:11%;height:78%;width:12.5%;border:0;background:transparent;padding:0;border-radius:22px;cursor:pointer}
+.deck-edge.left{right:100%}
+.deck-edge.right{left:100%}
+.deck-edge:hover{background:#fff4}
+@media(max-width:800px),(max-height:550px){.deck-edge{width:5.5%}}
+
+/* Shared surfaces for the introduction, supporting views and dialogs */
+:root {
+  --ink:#27272c; --muted:#606069; --line:#4039421c; --green:#333238;
+  --glass-surface:var(--frost); --glass-home-card:var(--frost);
+  --glass-inset:linear-gradient(135deg,#ffffffb8,#ffffff51);
+  --glass-edge:#ffffffc9; --glass-depth:var(--edge); --glass-depth-small:var(--edge);
+  --glass-hover:#fff9; --graphite:#303036;
+}
+body:has(.pearl-cover) {
+  background:radial-gradient(ellipse at 83% 12%,#e0ebf7,transparent 50%),radial-gradient(ellipse at 4% 86%,#f4e5df,transparent 55%),linear-gradient(125deg,#d7dbde,#f6f4ef 55%,#d5d7dd);
+  background-attachment:fixed;
+}
+:is(.pearl-cover,.pearl-main,dialog) :is(.button,.icon-button,.muted-button,.back){
+  border-radius:40px;color:var(--graphite);border:1px solid #fffc;background:var(--glass-inset);box-shadow:var(--edge);font-weight:500
+}
+:is(.pearl-cover,.pearl-main,dialog) :is(.button.primary,.button[aria-pressed=true],.day[aria-pressed=true]),.toast {
+  background:var(--dark);color:white;border-color:#fff7;box-shadow:inset 1px 1px 2px #fff4,0 5px 12px #30303625
+}
+:is(.pearl-cover,.pearl-main,dialog) :is(.button,.practice-mode,.glass-btn,.feature,.day,.collocation-card,.recent-word,.pearl-mode,.list-row,.practice-option,.pair-tile):enabled:hover{
+  border-color:#fff;box-shadow:0 5px 16px #49475921,inset 1px 1px 2px #fff8;filter:brightness(1.035)
+}
+#app :focus-visible,dialog :focus-visible{outline-color:#66616f}
+.pearl-cover .wrap{max-width:1160px}
+.cover-logo{display:grid;background:none;border:0;text-align:left;font:600 24px 'Songti SC',serif;color:var(--ink)}
+.cover-logo small{font:13px Arial;letter-spacing:2px}
+.pearl-cover .cover-top{padding-block:14px}
+.pearl-cover :is(.cover-nav a,.cover-copy h1,.cover-section h2,.feature strong,dt,.section-label,.hero-card strong,.cover-copy h1 em){color:var(--ink)}
+.pearl-cover :is(.section-label,.hero-caption,.hero-chips span,.cover-badges span,.note,p,dd,.college-footer){color:var(--muted)}
+.pearl-cover .cover-copy h1{font-family:'Songti SC',serif;line-height:1.23;font-weight:600}
+.pearl-cover .cover-copy h1 em{font-style:normal}
+.pearl-cover .cover-hero{padding:clamp(22px,4vw,58px) 0;gap:4%}
+.pearl-cover .hero-stage,.pearl-main .word-card,.view-detail .sheet:first-of-type,.pearl-main .game-results,.view-lesson>div[lang]>.sheet{background:var(--pearl);box-shadow:inset 2px 2px 6px white,inset -2px -2px 7px #fffc,0 14px 28px #46434814;border-radius:32px}
+.pearl-cover .hero-stage .puppy-stage{background:none;box-shadow:none;border:0}
+.pearl-cover .hero-card{background:var(--frost);border-radius:24px}
+.pearl-cover .hero-card .study-target{color:#b52357}
+.pearl-cover .cover-section h2,.pearl-cover .feature strong,.pearl-cover dt,.pearl-main .sheet h2,dialog h2{font:500 24px/1.4 'Songti SC',Georgia,serif;letter-spacing:0;color:var(--ink)}
+.pearl-cover .cover-section h2{font-size:30px}
+.pearl-cover .glyph{display:grid;place-items:center;color:#303036;border-radius:50%}
+.glyph svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pearl-cover :is(.feature,.cover-progress,.cover-pet){border-radius:26px;background:var(--frost)}
+.pearl-cover .college-footer{background:#ffffff4d;box-shadow:none;border-top:1px solid #fffa}
+.pearl-cover .cover-section{scroll-margin-top:18px}
+.pearl-cover .section-label{letter-spacing:2px}
+.pearl-cover .section-label:before{background:#3e3d43}
+.pearl-main .other-head{height:0;position:sticky;top:0;align-items:flex-start;margin:14px 0 0;z-index:3}
+.pearl-main .section-head{min-height:74px;margin:0 170px 20px 0;display:flex;align-items:center;gap:18px;flex:none}
+.pearl-main .section-head .back{height:44px;width:44px;min-width:44px;margin:0;padding:0}
+.pearl-main .screen-title{margin:0;min-width:0;text-align:left}
+.pearl-main .screen-title h1{font:500 34px/1.3 'Songti SC',Georgia,serif;color:inherit;letter-spacing:0;margin:0}
+.pearl-main .screen-title p{margin:6px 0;color:var(--muted);font-size:14px}
+.pearl-main .sheet{border-radius:26px;flex-shrink:0;padding:clamp(16px,2vw,30px);margin:0 0 18px;background:var(--frost);color:var(--ink);min-width:0}
+.pearl-main :is(.bar,.review-branch,.review-pair,.review-example,.practice-model,.practice-sentence,.sort-board,.practice-icon,.tag,.word-definition,.collocation-chinese,.practice-target,.practice-mode-copy strong,.list-row,.list-row strong,.practice-option,.pair-tile,.sort-tile,.day,.group-head,.example-line strong,.detail-word,.meaning,.pinyin,.weekday,.event strong,.mode-headword,.review-branch h3,.card-face-label){color:var(--ink)}
+.pearl-main :is(.practice-mode-copy small,.practice-mode-copy span,.practice-mode-count,.quiet,.collocation-english,.collocation-pinyin,.practice-option small,.pair-tile small){color:var(--muted)}
+.pearl-main .study-target{color:#b52357}
+.pearl-main :is(.tag,.practice-mode-count,.card-face-label){background:#ffffff8c;border-radius:24px;border:1px solid #fff9;padding:6px 12px}
+.pearl-main .bar{height:4px;background:#fffa;margin:0 0 20px}
+.pearl-main .bar i{background:var(--dark)}
+.pearl-main .face-back{background:linear-gradient(140deg,#f9f9f8,#eeeff3)}
+.pearl-main .review-branches:before,.pearl-main .review-branch:before{background:#a9a8ad}
+.pearl-main .collocation-card,.pearl-main .review-branch,.pearl-main .review-example{border-radius:18px}
+.pearl-main .collocation-card:hover{background:#fff}
+.pearl-main .review-pair .review-phrase{background:#fffa}
+.pearl-main .review-flashcard .face-front .flash-copy{display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:12px}
+.pearl-main .view-lesson .actions,.view-lesson>div[lang] .actions,.game-results .actions{justify-content:center}
+.view-lesson>div[lang]>.sheet,.pearl-main .game-results{text-align:center;padding:clamp(24px,7vw,100px) 16px}
+.pearl-main .game-results .practice-corrections{text-align:left}
+.view-word .sheet,.view-detail .sheet,.view-record .sheet,.view-library .sheet{text-align:center}
+.pearl-main .word-card .card-tools{padding:0}
+.pearl-main .word-card .card-tools .star{position:static}
+.pearl-main .word-card h2,.pearl-main .sheet .detail-word{font:600 clamp(36px,4vw,60px)/1.3 'Songti SC',serif;margin:10px auto}
+.pearl-main .word-card .pinyin{font-size:20px}
+.pearl-main :is(.game-hints,.study-hints,.word-index,.collocation-grid,.actions,.example-line){justify-content:center}
+.pearl-main :is(.game-hints,.study-hints) .button{border-radius:50%;padding:0;min-width:42px;height:42px;font-size:14px}
+.pearl-main .history-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px}
+.pearl-main .history-words .list-row{min-height:100px;margin:0;display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:6px;border-radius:18px;border:1px solid #fffc}
+.history-words .list-row strong{font:500 26px 'Songti SC',serif}
+.history-words>p{grid-column:1/-1}
+.view-record>.button{align-self:center;margin:0 0 16px}
+.pearl-main .calendar-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.pearl-main .calendar{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pearl-main .day{border-radius:14px;min-width:0;padding:5px 0;font-weight:500}
+.pearl-main .day[data-signed=true]:after{background:currentColor}
+.pearl-main .chart{border-radius:20px;background:#ffffff50;width:100%}
+.pearl-main .event{border-color:var(--line)}
+.pearl-main .practice-modes{gap:16px}
+.pearl-main .practice-mode{position:relative;grid-template-columns:50px 1fr;gap:10px 18px;padding:22px;border-radius:26px;align-items:start}
+.pearl-main .practice-mode:first-child{background:var(--pearl)}
+.pearl-main .practice-mode-copy strong{font:500 23px/1.3 'Songti SC',serif;margin:0 0 3px}
+.pearl-main .practice-mode-copy span{font:15px/1.45 Georgia,serif}
+.pearl-main .practice-icon{border-radius:50%;width:50px;height:50px}
+.pearl-main .practice-icon svg{width:24px;height:24px}
+.pearl-main .practice-mode-count{font-weight:500;padding:3px 10px}
+.pearl-main .practice-game-heading{display:block}
+.pearl-main .practice-question{text-align:center}
+.pearl-main .practice-question>.row{justify-content:center}
+.pearl-main .practice-target{margin:14px auto;font-family:'Songti SC',serif}
+.pearl-main :is(.practice-option,.sort-tile,.pair-tile){border:1px solid #fffd;border-radius:18px}
+.pearl-main :is(.practice-option,.pair-tile,.animal-tile)[aria-pressed=true]{background:#e0e1e7;border-color:#46464c;box-shadow:inset 0 0 0 1px #46464c}
+.pearl-main :is(.practice-option.ok,.sort-tile.sorted,.feedback){background:#d8f1e4;color:#235d40;border-color:#7ab894}
+.pearl-main :is(.practice-option.bad,.pair-tile.mismatch,.feedback.wrong){background:#f9dedb;color:#932c30;border-color:#ca8c86}
+.pearl-main .animal-question,dialog#dialog{background:linear-gradient(125deg,#f7f9fcea,#fdf9f1ed 60%,#e9eaeeee);backdrop-filter:blur(24px);border-radius:30px;box-shadow:inset 2px 2px 6px white,0 24px 65px #3433372e;color:var(--ink)}
+dialog#dialog{padding:30px;width:min(92vw,490px);max-height:90dvh;text-align:center}
+dialog#dialog::backdrop{background:#312f3930;backdrop-filter:blur(7px)}
+dialog#dialog .actions{justify-content:center}
+dialog#dialog .level-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog#dialog .level-options button{border-radius:16px;min-height:56px}
+dialog#dialog .level-options button:last-child{grid-column:1/-1}
+@media(max-width:1120px){
+  .pearl-main .calendar-layout{grid-template-columns:1fr}
+  .pearl-main .practice-mode{padding:16px;gap:8px 12px}
+}
+@media(max-width:800px){
+  .pearl-main .section-head{margin-right:0;padding:0 0 8px;gap:10px;align-items:start;min-height:54px}
+  .pearl-main .other-head{margin-top:0;position:static;z-index:auto}
+  .pearl-main .other-head .glass-btn{font-size:13px;height:36px;padding:0 10px;gap:4px;z-index:3}
+  .pearl-main .section-head .back{width:36px;height:36px;min-width:36px}
+  .pearl-main .screen-title h1{font-size:23px;line-height:36px;margin-right:124px}
+  .pearl-main .section-head .screen-title{flex:1}
+  .pearl-main .section-head .screen-title p{line-height:1.5}
+  .pearl-main .practice-modes{grid-template-columns:1fr;gap:10px}
+  .pearl-main .practice-mode{grid-template-columns:44px 1fr;gap:6px 12px}
+  .pearl-main .practice-icon{width:44px;height:44px}
+  .pearl-main .practice-mode-copy strong{font-size:20px}
+  .pearl-main .practice-mode-count{grid-row:1;grid-column:2;justify-self:end}
+  .pearl-main .practice-mode-copy{grid-row:1;grid-column:2}
+  .pearl-main .sheet{padding:15px}
+  .pearl-main .sheet h2{font-size:20px}
+  .pearl-main .calendar{gap:3px}
+  .pearl-main .history-words{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pearl-main .word-card .card-tools{padding:0}
+  .pearl-cover .cover-hero{gap:24px}
+  .pearl-cover .cover-copy h1{font-size:clamp(36px,9vw,55px)}
+  .pearl-cover .cover-section h2{font-size:25px}
+  .pearl-cover .cover-logo{font-size:20px}
+  dialog#dialog{padding:20px}
+}
+.pearl-main .other-head{position:relative;pointer-events:none}
+.pearl-main .other-head button{pointer-events:auto}
+.pearl-main.view-word .sheet.word-card,.pearl-main.view-detail .sheet:first-of-type,.pearl-main.view-game .game-results,.pearl-main.view-lesson>div[lang]>.sheet{background:var(--pearl)}
+.pearl-main .sheet.word-card{display:block;min-height:0;padding-bottom:32px}
+.pearl-main .word-card .pinyin{margin:10px auto 0}
+.pearl-main .sheet.word-card h2{font-size:clamp(46px,5vw,68px)}
+.view-detail .sheet .card-tools{padding:0;margin-bottom:10px}
+.pearl-main .word-card .card-tools .star{font-size:23px}
+.pearl-main .word-card .card-tools .star[aria-pressed=true]{color:#935907}
+.view-game .practice-game-heading .screen-title p{font-size:13px}
+.pearl-main .game-results,.view-lesson>div[lang]>.sheet{padding:clamp(36px,7vw,100px) 16px}
+.pearl-main .game-results h2,.view-lesson>div[lang]>.sheet h2{font-size:clamp(28px,3vw,44px)}
+.pearl-main .game-results .actions,.view-lesson>div[lang]>.sheet .actions{margin-top:26px}
+.pearl-main .practice-game-heading .section-head{margin-bottom:18px}
+.pearl-main .day[data-signed=true]::after{background:currentColor}
+.pearl-main .practice-option[aria-pressed=true]:not(.bad,.ok),.pearl-main .pair-tile[aria-pressed=true]:not(.mismatch){box-shadow:inset 0 0 0 1px #424149;background:#e3e3ea}
+.pearl-main .sort-board{border-color:#a5a5af}
+.pearl-main .card-face-label{padding:8px 16px}
+dialog#dialog .level-options button:disabled{background:#e7e6e8;color:#6d6c70}
+@media(max-width:420px){
+  .pearl-main .practice-mode-copy strong{font-size:18px}
+  .pearl-main .practice-mode-count{font-size:11px;padding-inline:6px}
+  .pearl-main .practice-mode{grid-template-columns:36px 1fr;gap:6px 10px;padding:14px}
+  .pearl-main .practice-icon{width:36px;height:36px}
+  .pearl-main .practice-icon svg{width:20px;height:20px}
+}
+@media(max-width:365px){
+  .pearl-main .practice-mode-count{grid-row:2;justify-self:start}
+}
+.pearl-main .sheet.word-card .card-tools{width:100%;justify-content:space-between}
+.view-record>.study-hints{margin:0 auto 18px}
+.pearl-main.view-lesson{overflow-x:hidden}
+
+/* Introduction */
+.pearl-cover .cover-copy h1{letter-spacing:.01em;line-height:1.32;font-size:clamp(38px,5vw,72px);margin:16px 0 22px}
+.pearl-cover .cover-copy .section-label{font-size:14px;font-weight:500;letter-spacing:.12em}
+.pearl-cover .intro-example,.pearl-cover .cover-section p{line-height:1.95;letter-spacing:.025em;text-wrap:pretty}
+.intro-example span{color:var(--ink)}
+.pearl-cover .cover-actions{gap:28px;margin-top:28px}
+.cover-actions a{color:#46464c;font-size:15px;text-decoration:none}
+.cover-actions a:hover{text-decoration:underline;text-underline-offset:6px}
+.intro-numbers{display:flex;align-items:center;margin-top:28px;gap:22px;font-size:14px;color:var(--muted)}
+.intro-numbers b{font:22px Georgia,serif;color:var(--ink);margin-right:4px}
+.intro-numbers span+span{border-left:1px solid #39363c30;padding-left:22px}
+.pearl-cover #cover-modes{padding:36px 0 48px}
+.pearl-cover .cover-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:26px 0 0}
+.pearl-cover .cover-modes .feature{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:20px;padding:30px;text-align:left}
+.pearl-cover .cover-modes .feature strong{display:block;margin:0 0 10px}
+.pearl-cover .cover-modes .feature span:last-child p{font-size:16px;line-height:1.9;margin:0}
+.pearl-cover :is(.cover-pet,.cover-progress){padding:clamp(25px,4vw,52px);margin:0 0 36px;gap:32px}
+.pearl-cover .cover-pet{grid-template-columns: .78fr 1.22fr;align-items:start}
+.pearl-cover .cover-pet-intro h2{margin:12px 0}
+.pearl-cover .care-list details+details{border-top:1px solid #423d451c}
+.care-list summary{list-style:none;display:flex;align-items:center;gap:22px;padding:20px 0;font-weight:500;font-size:18px;cursor:pointer}
+.care-list summary::-webkit-details-marker{display:none}
+.care-list summary span{margin-left:auto;font-size:14px;color:var(--muted)}
+.care-list summary:after{content:'+';display:grid;place-items:center;border-radius:50%;font:20px/1 Arial;width:32px;height:32px;background:var(--glass-inset);box-shadow:var(--edge)}
+.care-list details[open] summary:after{content:'−'}
+.pearl-cover .care-list p{margin:0 0 18px;padding-right:28px}
+.pearl-cover .cover-progress p{margin:12px 0 0}
+@media(max-width:960px){
+  .pearl-cover .cover-modes .feature{padding:20px}
+  .pearl-cover .cover-pet{grid-template-columns:1fr;gap:12px}
+  .pearl-cover .intro-example{font-size:16px}
+}
+@media(max-width:760px){
+  .pearl-cover .cover-hero,.pearl-cover .cover-modes{grid-template-columns:1fr;gap:24px}
+  .pearl-cover .cover-copy h1{font-size:clamp(38px,10vw,54px)}
+  .pearl-cover .cover-copy{text-align:center}
+  .pearl-cover .cover-copy p{margin-inline:auto}
+  .pearl-cover .cover-actions,.intro-numbers{justify-content:center;margin-top:20px;gap:16px}
+  .pearl-cover .intro-example{font-size:clamp(14px,4vw,17px)}
+  .pearl-cover #cover-modes{padding:28px 0 32px}
+  .pearl-cover .cover-modes{gap:14px;padding-top:18px}
+  .pearl-cover .cover-modes .feature{flex-direction:row;gap:14px}
+  .pearl-cover .cover-modes .feature span:last-child p{font-size:15px;line-height:1.8}
+  .pearl-cover .cover-modes .feature strong{font-size:21px;margin-bottom:6px}
+  .pearl-cover :is(.cover-pet,.cover-progress){padding:22px;margin-bottom:22px}
+  .care-list summary{gap:8px;font-size:16px}
+  .care-list summary span{font-size:13px}
+  .pearl-cover .care-list p{padding:0;font-size:15px}
+  .pearl-cover .cover-progress br{display:none}
+}
+body:has(.pearl-cover){background-attachment:scroll}
