@@ -13,6 +13,7 @@ WORD_FILES = (
     ROOT / 'outputs' / 'HSK三级动词语义网络.json',
     ROOT / 'outputs' / 'HSK四级动词语义网络.json',
     ROOT / 'outputs' / 'HSK五级动词语义网络.json',
+    ROOT / 'outputs' / 'HSK六级动词语义网络.json',
 )
 PRACTICE_FILES = (
     'practice-content.js',
@@ -20,6 +21,7 @@ PRACTICE_FILES = (
     'practice-level-three.js',
     'practice-level-four.js',
     'practice-level-five.js',
+    'practice-level-six.js',
 )
 
 

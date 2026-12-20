@@ -249,7 +249,7 @@ function coverView() {
     <main class="wrap" id="main" tabindex="-1"><div class="cover-hero"><section class="cover-copy">
     <p class="section-label">HSK 动词网络</p><h1>从一个动词，<br>学会<em>一句话。</em></h1>
     <p>verbnet 帮中文学习者把词义、发音和真实用法连起来。从「吃」学到「吃苹果」，再把它用进一句话。</p>
-    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至五级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
+    <div class="cover-actions">${primary('开始体验','home')}<span class="note">一至六级 · ${content.entries.length} 个词条 · ${content.statistics.patterns} 条用法</span></div></section>
     <div class="hero-stage">${puppy(petStatus(10,0,0))}
     <div class="hero-card"><div class="hero-card-head"><strong>吃</strong><p>chī<br>to eat</p></div><div class="hero-chips"><span>吃饭</span><span>吃苹果</span><span>吃面包</span></div></div></div></div>
     <section class="cover-section" id="cover-modes"><div class="cover-section-head"><h2>三种学习模式</h2><p>先认识一个词，再回想它的搭配，最后换个情境用一用。</p></div><div class="features cover-modes">${miniFeature('学习词卡',openBookIcon,'自动发卡。正面听发音、看拼音，背面读英文、短语和例句。','cover-learn')}${miniFeature('复习词网','↻','先试着想起一个搭配，再展开完整词网。收藏的词也可以单独复习。','cover-review','warm')}${miniFeature('自选练习','◇','选择想玩的题型，用听、看、拖动和配对练习动词搭配。','cover-game','lilac')}</div><div class="cover-badges" aria-label="练习题型">${practiceBadges}</div></section>
@@ -334,7 +334,7 @@ function wordToolbar(entry, {sense, extension = false} = {}) {
     ? `<p class="word-definition" lang="en">${safe(sense.gloss_en)}</p>`
     : `<p class="word-definition" lang="zh-CN">${safe(sense.meaning_zh)}</p>`) : '';
   return `<div class="word-toolbar">
-    <div class="word-heading"><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}${meaning}</div>
+    <div class="word-heading"><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine((entry.teaching_pinyin ?? entry.source.pinyin))}${meaning}</div>
     ${extension ? '<span class="tag extra">Extension</span>' : ''}${hintButtons()}
   </div>`;
 }
@@ -384,7 +384,7 @@ function lessonView() {
     const copy = side === 'back' ? `<div class="card-flow">${body}</div>` : body;
     return `<section class="flash-face face-${side}"${active ? '' : ' inert aria-hidden="true"'}>${button(hint,'flip',{className:'flip-zone',label})}<div class="flash-copy">${copy}</div></section>`;
   };
-  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : levelTitle(entry.source.main_grade)}</span><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
+  const front = `<span class="card-face-label">${review ? 'Recall a collocation' : levelTitle(entry.source.main_grade)}</span><h2 class="mode-headword" lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine((entry.teaching_pinyin ?? entry.source.pinyin))}<div class="row center options">${speakButton(entry.display_word,'Play pronunciation')}${hintButton('pinyin','pinyin')}</div>${favoriteWord(entry)}`;
   const reverse = review ? reviewNetwork(entry) : cardSummary(entry,lesson.expanded);
   return `<div class="lesson-frame" lang="en"><div class="lesson-heading">${studyHeading(title,`${lesson.preview?'Preview · ':''}${levelTitle(entry.source.main_grade)} · ${remaining}/${lesson.ids.length}`)}</div><div class="bar" aria-hidden="true"><i style="width:${remaining/lesson.ids.length*100}%"></i></div>
     <div class="flashcard${review?' review-flashcard':''}"><div class="flash-stage${lesson.flipped?' turned':''}">${face('front',front,'Flip to the back')}${face('back',reverse,'Flip to the front')}</div></div>
@@ -418,7 +418,7 @@ function detailView() {
 }
 function wordView() {
   const entry = entries.get(page.id);
-  return `<div lang="en">${studyHeading('Word network')}<section class="sheet word-card"><section>${favoriteWord(entry)}<h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine(entry.source.pinyin)}${speakButton(entry.display_word,'Play pronunciation')}<div class="row center">${hintButtons()}</div></section></section><section class="sheet">${wordNetwork(entry)}</section>${entry.senses.map(sense=>exampleCard(sense.example)).join('')}</div>`;
+  return `<div lang="en">${studyHeading('Word network')}<section class="sheet word-card"><section>${favoriteWord(entry)}<h2 lang="zh-CN">${safe(entry.display_word)}</h2>${pinyinLine((entry.teaching_pinyin ?? entry.source.pinyin))}${speakButton(entry.display_word,'Play pronunciation')}<div class="row center">${hintButtons()}</div></section></section><section class="sheet">${wordNetwork(entry)}</section>${entry.senses.map(sense=>exampleCard(sense.example)).join('')}</div>`;
 }
 
 function finishWord(remembered) {
@@ -487,7 +487,7 @@ function recordView() {
     ${type === 'favorites' && ids.length ? button('复习这些收藏词','review-favorites',{className:'button primary'}) : ''}
     <section class="sheet stack">${ids.length ? ids.map(id => {
       const entry = entries.get(id);
-      return button(`<strong>${safe(entry.display_word)}</strong><span class="quiet">${saved.pinyin ? `${safe(entry.source.pinyin)} ` : ''}›</span>`,'word',{id,className:'list-row'});
+      return button(`<strong>${safe(entry.display_word)}</strong><span class="quiet">${saved.pinyin ? `${safe((entry.teaching_pinyin ?? entry.source.pinyin))} ` : ''}›</span>`,'word',{id,className:'list-row'});
     }).join('') : '<p>这里还没有词。学完一张词卡，或点星号收藏一个词。</p>'}</section>`;
 }
 

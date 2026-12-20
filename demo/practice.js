@@ -6,6 +6,7 @@ const practiceBanks = {
   3: levelThreePractice,
   4: levelFourPractice,
   5: levelFivePractice,
+  6: levelSixPractice,
 };
 const practiceRoundSize = 4;
 const practiceData = () => practiceBanks[activeLevel];
