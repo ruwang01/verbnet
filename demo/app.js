@@ -579,7 +579,7 @@ function cardTools(entry, phrase) {
   const speaker = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>';
   return `<div class="card-tools">
     <div role="group" aria-label="Language hints">${hint('pinyin','Pīn','Pīn · 拼音 · Pinyin')}${hint('english','EN','EN · 英文 · English')}</div>
-    <div>${button(speaker,'speak',{className:'icon-button',id:phrase||entry.display_word,label:'Play pronunciation'})}${phrase?'':favoriteWord(entry)}</div>
+    <div>${button(speaker,'speak',{className:'icon-button',id:phrase||entry.id,label:'Play pronunciation'})}${phrase?'':favoriteWord(entry)}</div>
   </div>`;
 }
 
@@ -952,12 +952,13 @@ app.addEventListener('keydown', event => {
   viewer.turn(...turn);
 });
 
-function handleSpeech(text) {
+function handleSpeech(key) {
+  const text = entries.get(key)?.display_word ?? key;
   if (activeClip) {
     activeClip.pause();
     activeClip = null;
   }
-  const encoded = speechPack[text];
+  const encoded = speechPack[key] ?? speechPack[text];
   if (encoded && typeof Audio === 'function') {
     clearTimeout(audioTimer);
     window.speechSynthesis?.cancel();

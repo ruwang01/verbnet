@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
+from word_audio import add_word_audio
 from site_data import PRACTICE_FILES, utterances, word_data
 
 
@@ -57,7 +58,8 @@ def packaged_audio(pack):
     return audio
 
 
-audio = {}
+cache = source / 'audio' / 'published-cache.zip'
+audio = packaged_audio(cache) if cache.is_file() else {}
 if args.audio_pack:
     index = json.loads((args.audio_pack / 'manifest.json').read_text(encoding='utf-8'))
     for text, filename in index.items():
@@ -70,8 +72,14 @@ for pack_name in ('omnivoice-level-one.zip', 'omnivoice-level-two.zip', 'omnivoi
     if pack.is_file():
         audio.update(packaged_audio(pack))
 
+path = args.output or output / '词语搭档-HSK一至六级Demo.html'
+media = path.parent / 'audio' if path.resolve() == project / 'site/index.html' else None
+add_word_audio(words['entries'], audio, media)
+
 if args.require_complete_audio:
-    expected = set(utterances(words['entries']))
+    expected = set(utterances(words['entries'], include_headwords=False))
+    expected.update(entry['id'] if entry['id'] in audio else entry['display_word']
+                    for entry in words['entries'])
     if missing := expected - audio.keys():
         parser.error(f'{len(missing)} of {len(expected)} required clips are missing.')
 
@@ -89,7 +97,6 @@ for placeholder, text in parts.items():
     assert template.count(placeholder) == 1
     template = template.replace(placeholder, text)
 
-path = args.output or output / '词语搭档-HSK一至六级Demo.html'
 path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text(template, encoding='utf-8')
-print(f'{path.name} · {path.stat().st_size:,} bytes · {len(audio)} embedded audio clips')
+print(f'{path.name} · {path.stat().st_size:,} bytes · {len(audio)} game audio clips')

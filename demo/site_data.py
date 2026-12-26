@@ -7,6 +7,10 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / 'demo'
+WORD_AUDIO_PACKS = {
+    'hanyuq-levels-3-6.zip': range(3, 7),
+    'hanyuq-levels-7-9.zip': (7,),
+}
 WORD_FILES = (
     ROOT / 'outputs' / 'HSK一级动词语义网络.json',
     ROOT / 'outputs' / 'HSK二级动词语义网络.json',
@@ -36,10 +40,11 @@ def word_data():
     }
 
 
-def utterances(entries):
+def utterances(entries, *, include_headwords=True):
     texts = set()
     for entry in entries:
-        texts.add(entry['display_word'])
+        if include_headwords:
+            texts.add(entry['display_word'])
         for sense in entry['senses']:
             texts.add(sense['example']['zh'])
             for pattern in sense['patterns']:
